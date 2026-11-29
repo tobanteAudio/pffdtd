@@ -27,7 +27,6 @@ path = [
     "cmake/profile/linux-sycl-2026.02",
     "cmake/profile/windows_sycl",
     "doc/data/*.csv",
-    "Doxyfile",
     "models/**/*.obj",
     "models/BassReflex/freecad/BassReflex.FCStd",
     "models/BassReflex/model.json",
