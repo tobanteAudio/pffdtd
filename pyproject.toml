@@ -34,7 +34,6 @@ dependencies = [
     "opencv-python-headless",
     "pandas",
     "plotly",
-    "polyscope",
     "psutil",
     "resampy",
     "scipy",
@@ -50,13 +49,14 @@ Homepage = "https://github.com/tobanteAudio/pffdtd"
 Issues = "https://github.com/tobanteAudio/pffdtd/issues"
 
 [project.optional-dependencies]
+dev = ["autopep8", "conan", "mypy", "pre-commit", "pylint"]
 gui = ["PySide6"]
 test = ["pytest", "pytest-cov"]
-dev = ["autopep8", "conan", "mypy", "pre-commit", "pylint"]
 types = ["pandas-stubs", "scipy-stubs", "types-psutil"]
+visualize = ["polyscope"]
 
 # mayavi/vtk fails to build on Windows. Mostly not needed anyway. Use polyscope instead.
-visualize = ["mayavi", "vtk"]
+visualize-extra = ["mayavi", "vtk"]
 
 [project.scripts]
 pffdtd = "pffdtd.cli:main"
