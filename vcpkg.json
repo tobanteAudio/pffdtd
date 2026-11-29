@@ -1,3 +1,0 @@
-{
-  "dependencies": ["cli11", "fmt", "hdf5"]
-}
