@@ -12,8 +12,6 @@ from pffdtd.absorption.admittance import write_freq_ind_mat_from_Yn, convert_Sab
 from pffdtd.sim3d.engine import EnginePython3D
 from pffdtd.sim3d.model_builder import RoomModelBuilder
 from pffdtd.sim3d.setup import sim_setup_3d
-from pffdtd.sim3d.testing import run_engine
-from pffdtd.sim3d.process_outputs import process_outputs
 
 
 @pytest.fixture(scope='module')
@@ -120,7 +118,7 @@ def test_sim3d_python_vs_engine(engine, exe_path, sim_config, python_output):
     result = subprocess.run(args=args, capture_output=True, check=True)
     assert result.returncode == 0
 
-    with h5py.File(sim_dir / f'sim_outs.h5', 'r') as f:
+    with h5py.File(sim_dir / 'sim_outs.h5', 'r') as f:
         out = f['u_out'][...]
     assert out.shape == out_py.shape
     assert np.isfinite(out).all()

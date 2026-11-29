@@ -32,5 +32,4 @@ def test_peak_filter(fc, fs, gain_dB):
     freqs: np.ndarray = np.fft.rfftfreq(nfft, 1/fs)
     H = np.fft.rfft(y, nfft)
     H_dB = 20*np.log10(np.maximum(np.abs(H), 1e-12))
-    bin = H_dB[np.abs(freqs-fc).argmin()]
-    assert np.allclose(bin, gain_dB)
+    assert np.allclose(H_dB[np.abs(freqs-fc).argmin()], gain_dB)

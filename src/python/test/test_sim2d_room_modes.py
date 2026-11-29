@@ -4,17 +4,13 @@ import os
 import pathlib
 import subprocess
 
-from click.testing import CliRunner
 import h5py
 import numpy as np
 import pytest
 
 from pffdtd.geometry.math import to_ixy
-from pffdtd.cli import main as cli
-from pffdtd.common.metal import metal_device_available
 from pffdtd.signals.music import cents_deviation
-from pffdtd.sim2d.engine import pressure_to_grayscale
-from pffdtd.sim2d.setup import generate_source_signal, sim_setup_2d
+from pffdtd.sim2d.setup import sim_setup_2d
 
 
 @pytest.mark.slow
