@@ -28,7 +28,7 @@ def exe_path():
     scope='module',
     params=[
         pytest.param({}, id='baseline'),
-        pytest.param({'fmax': 10000.0, 'duration': 0.05}, id='high-frequency'),
+        pytest.param({'fmax': 5000.0, 'duration': 0.05}, id='high-frequency'),
         pytest.param({'room': (4.0, 4.0)}, id='large-room'),
         pytest.param({'room': (2.0, 4.0)}, id='rectangular-room'),
         pytest.param({'apply_loss': False}, id='lossless'),

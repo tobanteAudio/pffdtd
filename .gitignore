@@ -5,7 +5,7 @@
 .idea
 .vscode
 
-# Bild
+# Build
 /build
 /cmake-build-*
 /external
@@ -21,6 +21,11 @@ mmap_dat
 /models/private
 *.FCBak
 *.avi
+
+# LLVM coverage
+coverage-html
+*.profraw
+*.profdata
 
 # Python
 __pycache__
