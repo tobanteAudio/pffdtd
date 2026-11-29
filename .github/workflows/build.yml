@@ -265,8 +265,9 @@ jobs:
 
       - name: Collect coverage report
         run: |
+          ls -la
           xcrun llvm-profdata merge -sparse coverage-*.profraw -o coverage.profdata
-          xcrun llvm-cov show "$PFFDTD_ENGINE_EXE" -instr-profile=coverage.profdata -ignore-filename-regex='(^|/)_deps/' -show-instantiations=false -format=lcov > coverage.lcov
+          xcrun llvm-cov show build/src/cpp/pffdtd-engine -instr-profile=coverage.profdata -ignore-filename-regex='(^|/)_deps/' -show-instantiations=false -format=lcov > coverage.lcov
 
       - name: Upload coverage report
         uses: codecov/codecov-action@v7
