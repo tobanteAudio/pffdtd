@@ -92,11 +92,11 @@ def main():
         # {'name': 'S12-D', '1x': toby_sub12d, '2x': toby_sub12d*2},
         # {'name': 'S15-D', '1x': toby_sub15d, '2x': toby_sub15d*2},
         # {'name': 'S18-D', '1x': toby_sub18d, '2x': toby_sub18d*2},
-        # {'name': 'S12-S', '1x': toby_sub12s, '2x': toby_sub12s*2},
-        # {'name': 'S15-T', '1x': toby_sub15t, '2x': toby_sub15t*2},
-        # {'name': 'S18-T', '1x': toby_sub18t, '2x': toby_sub18t*2},
-        # {'name': 'S15-T2', '1x': toby_sub15t*2, '2x': toby_sub15t*4},
-        # {'name': 'S18-T2', '1x': toby_sub18t*2, '2x': toby_sub18t*4},
+        {'name': 'S12-S', '1x': toby_sub12s, '2x': toby_sub12s*2},
+        {'name': 'S15-T', '1x': toby_sub15t, '2x': toby_sub15t*2},
+        {'name': 'S18-T', '1x': toby_sub18t, '2x': toby_sub18t*2},
+        {'name': 'S15-T2', '1x': toby_sub15t*2, '2x': toby_sub15t*4},
+        {'name': 'S18-T2', '1x': toby_sub18t*2, '2x': toby_sub18t*4},
     ]).sort_values(by='2x', ascending=False).to_markdown(index=False))
 
     # 884 x 498 x 568mm
@@ -113,13 +113,13 @@ def main():
 
     driver_weight = 4.5+6*2
 
-    # print('------------------')
-    # print(f'Box Volume    = {box_volume:.3f}m^3')
-    # print(f'MDF Area      = {mdf_area:.3f}m^2')
-    # print(f'MDF Volume    = {mdf_volume:.3f}m^3')
-    # print(f'MDF Weight    = {mdf_weight:.3f}kg')
-    # print(f'Driver Weight = {driver_weight:.3f}kg')
-    # print(f'Total Weight  = {mdf_weight+driver_weight:.3f}kg')
+    print('------------------')
+    print(f'Box Volume    = {box_volume:.3f}m^3')
+    print(f'MDF Area      = {mdf_area:.3f}m^2')
+    print(f'MDF Volume    = {mdf_volume:.3f}m^3')
+    print(f'MDF Weight    = {mdf_weight:.3f}kg')
+    print(f'Driver Weight = {driver_weight:.3f}kg')
+    print(f'Total Weight  = {mdf_weight+driver_weight:.3f}kg')
 
     # interface_dac_dBu = 16
     # crossover_adc_dBu = 22
