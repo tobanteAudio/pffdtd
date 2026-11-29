@@ -123,7 +123,6 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./.coverage
           fail_ci_if_error: true
-          disable_search: true
 
   cuda:
     name: CUDA ${{ matrix.cuda }}
@@ -275,4 +274,3 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./.coverage,./coverage.lcov
           fail_ci_if_error: true
-          disable_search: true
