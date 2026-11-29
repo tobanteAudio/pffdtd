@@ -253,10 +253,15 @@ jobs:
         run: cmake --build build
 
       - name: PIP
-        run: pip3 install --no-cache-dir --verbose .[test]
+        run: |
+          python3 -m venv .venv
+          source .venv/bin/activate
+          pip3 install --no-cache-dir --verbose .[test]
 
       - name: Pytest
-        run: pytest --cov=pffdtd --cov-branch
+        run: |
+          source .venv/bin/activate
+          pytest --cov=pffdtd --cov-branch
 
       - name: Collect coverage report
         run: |
