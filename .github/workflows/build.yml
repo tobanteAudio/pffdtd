@@ -133,8 +133,7 @@ jobs:
         cuda:
           - "12.6.3"
           - "12.9.1"
-          # Fails to compile because of deprecations in "cudaDeviceProp". Member "memoryClockRate" is missing
-          # - "13.5.0"
+          - "13.5.0"
     container:
       image: nvidia/cuda:${{ matrix.cuda }}-devel-ubuntu24.04
     steps:

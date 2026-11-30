@@ -525,10 +525,12 @@ __global__ void FlipHaloYZ_Xend(Real* __restrict__ u1) {
 // print some gpu details
 auto print_gpu_details(int i) -> uint64_t {
   cudaDeviceProp prop{};
-  cudaGetDeviceProperties(&prop, i);
+  gpuErrchk(cudaGetDeviceProperties(&prop, i));
+  int memoryClockRateKHz{};
+  gpuErrchk(cudaDeviceGetAttribute(&memoryClockRateKHz, cudaDevAttrMemoryClockRate, i));
   std::printf("\nDevice Number: %d [%s]\n", i, prop.name);
   std::printf("  Compute: %d.%d\n", prop.major, prop.minor);
-  std::printf("  Peak Memory Bandwidth: %.3f GB/s\n", 2.0 * prop.memoryClockRate * (prop.memoryBusWidth / 8.0) / 1.0e6);
+  std::printf("  Peak Memory Bandwidth: %.3f GB/s\n", 2.0 * memoryClockRateKHz * (prop.memoryBusWidth / 8.0) / 1.0e6);
   std::printf(
       "  Total global memory: [ %.3f GB | %.3f GiB | %lu MiB ]\n",
       (double)prop.totalGlobalMem / 1e9,
