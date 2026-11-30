@@ -28,12 +28,6 @@ if(PFFDTD_ENABLE_CUDA)
     set(CMAKE_CUDA_STANDARD 20)
 endif()
 
-if(PFFDTD_ENABLE_METAL AND APPLE)
-    enable_language(OBJC)
-    enable_language(OBJCXX)
-    set(PFFDTD_HAS_METAL ON)
-endif()
-
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(compiler_warnings)
 
@@ -59,6 +53,7 @@ endif()
 if(PFFDTD_ENABLE_METAL AND APPLE)
     FetchContent_Declare(metal-cpp GIT_REPOSITORY "https://github.com/apple/metal-cpp" GIT_TAG "release/metal-cpp_macOS27.0.1_iOS27.0.1" GIT_SHALLOW TRUE)
     FetchContent_MakeAvailable(metal-cpp)
+    set(PFFDTD_HAS_METAL ON)
 endif()
 
 add_subdirectory(src/cpp)

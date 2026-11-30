@@ -246,7 +246,6 @@ jobs:
           -G Ninja
           -D CMAKE_BUILD_TYPE=Release
           -D CMAKE_CXX_FLAGS="-fno-fast-math -ffp-contract=off -fprofile-instr-generate -fcoverage-mapping"
-          -D CMAKE_OBJCXX_FLAGS="-fno-fast-math -ffp-contract=off -fprofile-instr-generate -fcoverage-mapping"
           -D OpenMP_ROOT=`brew list libomp | grep libomp.a | sed -E "s/\/lib\/.*//"`
 
       - name: CMake build
