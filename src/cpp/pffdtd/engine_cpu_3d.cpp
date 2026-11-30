@@ -6,12 +6,10 @@
 
 #include "pffdtd/exception.hpp"
 #include "pffdtd/precision.hpp"
+#include "pffdtd/print.hpp"
 #include "pffdtd/progress.hpp"
 #include "pffdtd/time.hpp"
 #include "pffdtd/utility.hpp"
-
-#include <fmt/core.h>
-#include <fmt/format.h>
 
 #include <omp.h>
 
@@ -145,8 +143,8 @@ auto run(Simulation3D const& sim) -> void {
   // can control outside with OMP_NUM_THREADS env variable
   int const numWorkers = omp_get_max_threads();
 
-  fmt::println("ENGINE: fcc_flag={}", static_cast<int8_t>(grid));
-  fmt::println("fcc={}", isFCC(grid) ? "true" : "false");
+  stdex::println("ENGINE: fcc_flag={}", static_cast<int8_t>(grid));
+  stdex::println("fcc={}", isFCC(grid) ? "true" : "false");
 
   // for timing
   auto elapsedAir       = std::chrono::nanoseconds{0};
@@ -367,16 +365,24 @@ auto run(Simulation3D const& sim) -> void {
         }
     );
   }
-  fmt::println("");
+  stdex::println("");
 
   auto const endTime       = getTime();
   auto const elapsed       = Seconds(endTime - startTime).count();
   auto const elapsedAirSec = Seconds(elapsedAir).count();
   auto const elapsedBnSec  = Seconds(elapsedBn).count();
 
-  fmt::println("Air update: {:.6}s, {:.2} Mvox/s", elapsedAirSec, static_cast<double>(Npts * Nt) / 1e6 / elapsedAirSec);
-  fmt::println("Boundary loop: {:.6}s, {:.2} Mvox/s", elapsedBnSec, static_cast<double>(Nb * Nt) / 1e6 / elapsedBnSec);
-  fmt::println("Combined (total): {:.6}s, {:.2} Mvox/s", elapsed, static_cast<double>(Npts * Nt) / 1e6 / elapsed);
+  stdex::println(
+      "Air update: {:.6}s, {:.2} Mvox/s",
+      elapsedAirSec,
+      static_cast<double>(Npts * Nt) / 1e6 / elapsedAirSec
+  );
+  stdex::println(
+      "Boundary loop: {:.6}s, {:.2} Mvox/s",
+      elapsedBnSec,
+      static_cast<double>(Nb * Nt) / 1e6 / elapsedBnSec
+  );
+  stdex::println("Combined (total): {:.6}s, {:.2} Mvox/s", elapsed, static_cast<double>(Npts * Nt) / 1e6 / elapsed);
 }
 
 } // namespace

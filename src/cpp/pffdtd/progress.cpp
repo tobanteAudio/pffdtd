@@ -4,10 +4,8 @@
 #include "progress.hpp"
 
 #include "pffdtd/assert.hpp"
+#include "pffdtd/print.hpp"
 #include "pffdtd/time.hpp"
-
-#include <fmt/core.h>
-#include <fmt/format.h>
 
 #include <cstdio>
 #include <ctime>
@@ -67,30 +65,30 @@ auto print(ProgressReport const& progress) -> void {
   if (p.n > 0) {
     // back up
     for (int nl = 0; nl < nlines; nl++) {
-      fmt::print("\033[1A");
+      stdex::print("\033[1A");
     }
     // clear lines
     for (int nl = 0; nl < nlines; nl++) {
       for (int cc = 0; cc < ncols; cc++) {
-        fmt::print(" ");
+        stdex::print(" ");
       }
-      fmt::print("\n");
+      stdex::print("\n");
     }
     // back up
     for (int nl = 0; nl < nlines; nl++) {
-      fmt::print("\033[1A");
+      stdex::print("\033[1A");
     }
   }
-  fmt::print("\n");
+  stdex::print("\n");
   // progress bar
-  fmt::print("Running [{:.1f}%]", pcnt);
+  stdex::print("Running [{:.1f}%]", pcnt);
   if (ncols >= ncolsl) {
     for (int cc = 0; cc < (0.01 * pcnt * ncolsl); cc++) {
-      fmt::print("=");
+      stdex::print("=");
     }
-    fmt::print(">");
+    stdex::print(">");
     for (auto cc = static_cast<int>(0.01 * pcnt * ncolsl); cc < ncolsl; cc++) {
-      fmt::print(".");
+      stdex::print(".");
     }
   }
 
@@ -106,33 +104,33 @@ auto print(ProgressReport const& progress) -> void {
   auto const m_t   = (sec_e - (3600 * h_t)) / 60;
   auto const s_t   = (sec_e - (3600 * h_t) - (m_t * 60));
 
-  fmt::print("[");
-  fmt::print("{:02d}:{:02d}:{:02d}<{:02d}:{:02d}:{:02d}]", h_e, m_e, s_e, h_t, m_t, s_t);
-  fmt::println("");
-  fmt::print("T: {:06.1f}", 1e-6 * Npts * n / elapsed); //"total" Mvox/s (averaged up to current time)
-  fmt::print(" - ");
-  fmt::print("I: {:06.1f}", 1e-6 * Npts / elapsedSample); // instantaneous Mvox/s (per time-step)
-  fmt::print(" | ");
-  fmt::print("TPW: {:06.1f}", 1e-6 * Npts * n / elapsed / numWorkers); // total per worker
-  fmt::print(" - ");
-  fmt::print("IPW: {:06.1f}", 1e-6 * Npts / elapsedSample / numWorkers); // inst per worker
-  fmt::println("");
+  stdex::print("[");
+  stdex::print("{:02d}:{:02d}:{:02d}<{:02d}:{:02d}:{:02d}]", h_e, m_e, s_e, h_t, m_t, s_t);
+  stdex::println("");
+  stdex::print("T: {:06.1f}", 1e-6 * Npts * n / elapsed); //"total" Mvox/s (averaged up to current time)
+  stdex::print(" - ");
+  stdex::print("I: {:06.1f}", 1e-6 * Npts / elapsedSample); // instantaneous Mvox/s (per time-step)
+  stdex::print(" | ");
+  stdex::print("TPW: {:06.1f}", 1e-6 * Npts * n / elapsed / numWorkers); // total per worker
+  stdex::print(" - ");
+  stdex::print("IPW: {:06.1f}", 1e-6 * Npts / elapsedSample / numWorkers); // inst per worker
+  stdex::println("");
 
-  fmt::print("TA: {:06.1f}", 1e-6 * Npts * n / elapsedAir); // total for air bit
-  fmt::print(" - ");
-  fmt::print("IA: {:06.1f}", 1e-6 * Npts / elapsedSampleAir); // inst for air bit
+  stdex::print("TA: {:06.1f}", 1e-6 * Npts * n / elapsedAir); // total for air bit
+  stdex::print(" - ");
+  stdex::print("IA: {:06.1f}", 1e-6 * Npts / elapsedSampleAir); // inst for air bit
 
-  fmt::println("");
-  fmt::print("TB: {:06.1f}", 1e-6 * Nb * n / elapsedBoundary); // total for bn
-  fmt::print(" - ");
-  fmt::print("IB: {:06.1f}", 1e-6 * Nb / elapsedSampleBoundary); // inst for bn
+  stdex::println("");
+  stdex::print("TB: {:06.1f}", 1e-6 * Nb * n / elapsedBoundary); // total for bn
+  stdex::print(" - ");
+  stdex::print("IB: {:06.1f}", 1e-6 * Nb / elapsedSampleBoundary); // inst for bn
 
-  fmt::println("");
+  stdex::println("");
 
-  fmt::print("T: {:02.1f}%", 100.0 * elapsedAir / elapsed); //% for air (total)
-  fmt::print(" - ");
-  fmt::print("I: {:02.1f}%", 100.0 * elapsedSampleAir / elapsedSample); //% for air (inst)
-  fmt::println("");
+  stdex::print("T: {:02.1f}%", 100.0 * elapsedAir / elapsed); //% for air (total)
+  stdex::print(" - ");
+  stdex::print("I: {:02.1f}%", 100.0 * elapsedSampleAir / elapsedSample); //% for air (inst)
+  stdex::println("");
 
   auto const status = std::fflush(stdout);
   PFFDTD_ASSERT(status == 0);

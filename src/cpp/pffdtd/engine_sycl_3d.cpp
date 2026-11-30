@@ -10,9 +10,6 @@
 #include "pffdtd/time.hpp"
 #include "pffdtd/utility.hpp"
 
-#include <fmt/core.h>
-#include <fmt/format.h>
-
 #include <utility>
 
 namespace pffdtd {

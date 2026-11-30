@@ -4,11 +4,9 @@
 #include "engine_cpu_2d.hpp"
 
 #include "pffdtd/exception.hpp"
+#include "pffdtd/print.hpp"
 #include "pffdtd/progress.hpp"
 #include "pffdtd/time.hpp"
-
-#include <fmt/core.h>
-#include <fmt/format.h>
 
 #include <omp.h>
 
@@ -143,7 +141,7 @@ auto run(Simulation2D const& sim) {
     );
   }
 
-  fmt::println("");
+  stdex::println("");
 
   return out_buf;
 }

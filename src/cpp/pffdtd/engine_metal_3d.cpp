@@ -5,12 +5,10 @@
 #include "pffdtd/assert.hpp"
 #include "pffdtd/engine_metal.hpp"
 #include "pffdtd/metal.hpp"
+#include "pffdtd/print.hpp"
 #include "pffdtd/progress.hpp"
 #include "pffdtd/time.hpp"
 #include "pffdtd/utility.hpp"
-
-#include <fmt/core.h>
-#include <fmt/format.h>
 
 #include <algorithm>
 #include <utility>
@@ -115,7 +113,7 @@ auto run(Simulation3D const& sim) {
   auto const mat_beta_real  = convertTo<Real>(sim.mat_beta);
   auto const mat_quads_real = convertTo<Real>(sim.mat_quads);
 
-  fmt::println("COPY-BUFFERS");
+  stdex::println("COPY-BUFFERS");
   auto const out_ixyz  = makeBuffer(device.get(), sim.out_ixyz, MTL::ResourceStorageModeShared);
   auto const in_ixyz   = makeBuffer(device.get(), sim.in_ixyz, MTL::ResourceStorageModeShared);
   auto const in_sigs   = makeBuffer(device.get(), in_sigs_real, MTL::ResourceStorageModeShared);
@@ -131,7 +129,7 @@ auto run(Simulation3D const& sim) {
   auto const mat_quads = makeBuffer(device.get(), mat_quads_real, MTL::ResourceStorageModeShared);
   auto const Q_bna     = makeBuffer(device.get(), sim.Q_bna, MTL::ResourceStorageModeShared);
 
-  fmt::println("EMPTY-BUFFERS");
+  stdex::println("EMPTY-BUFFERS");
   auto u0          = makeEmptyBuffer<Real>(device.get(), Npts, MTL::ResourceStorageModeShared);
   auto u1          = makeEmptyBuffer<Real>(device.get(), Npts, MTL::ResourceStorageModeShared);
   auto u0b         = makeEmptyBuffer<Real>(device.get(), Nbl, MTL::ResourceStorageModeShared);
@@ -167,7 +165,7 @@ auto run(Simulation3D const& sim) {
   auto const commandQueue = adoptMetal(device->newCommandQueue());
   PFFDTD_ASSERT(commandQueue);
 
-  fmt::println("START");
+  stdex::println("START");
   auto const start = getTime();
   for (int64_t n = 0; n < Nt; n++) {
     auto const sampleStart = getTime();

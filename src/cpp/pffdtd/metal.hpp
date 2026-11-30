@@ -9,9 +9,6 @@
 
 #include "pffdtd/assert.hpp"
 
-#include <fmt/core.h>
-#include <fmt/format.h>
-
 #include <Foundation/Foundation.hpp>
 #include <Metal/Metal.hpp>
 

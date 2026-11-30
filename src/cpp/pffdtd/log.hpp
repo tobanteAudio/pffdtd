@@ -3,15 +3,14 @@
 
 #pragma once
 
-#include <fmt/core.h>
-#include <fmt/format.h>
+#include "pffdtd/print.hpp"
 
 namespace pffdtd {
 
 struct Log {
   template<typename... Args>
-  static auto info(fmt::format_string<Args...> str, Args&&... args) -> void {
-    fmt::println("--SIM-ENGINE: {}", fmt::format(str, std::forward<Args>(args)...));
+  static auto info(stdex::format_string<Args...> str, Args&&... args) -> void {
+    stdex::println("--SIM-ENGINE: {}", stdex::format(str, std::forward<Args>(args)...));
   }
 };
 

@@ -4,11 +4,10 @@
 #include "simulation_3d.hpp"
 
 #include "pffdtd/assert.hpp"
+#include "pffdtd/format.hpp"
 #include "pffdtd/hdf.hpp"
+#include "pffdtd/print.hpp"
 #include "pffdtd/utility.hpp"
-
-#include <fmt/core.h>
-#include <fmt/format.h>
 
 #include <cfloat>
 #include <cstdio>
@@ -95,10 +94,10 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
   auto const Ts       = constants.read<double>("Ts");
   auto const fcc_flag = constants.read<int8_t>("fcc_flag");
   auto const grid     = static_cast<Grid>(fcc_flag);
-  fmt::println("l={:.16g}", l);
-  fmt::println("l2={:.16g}", l2);
-  fmt::println("Ts={:.16g}", Ts);
-  fmt::println("fcc_flag={}", fcc_flag);
+  stdex::println("l={:.16g}", l);
+  stdex::println("l2={:.16g}", l2);
+  stdex::println("Ts={:.16g}", Ts);
+  stdex::println("fcc_flag={}", fcc_flag);
   PFFDTD_ASSERT((fcc_flag >= 0) && (fcc_flag <= 2));
 
   // FCC (1 is CPU-based, 2 is CPU or GPU)
@@ -126,15 +125,15 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
   auto const sl2 = static_cast<double>(dsl2);
   auto const lo2 = (0.5 * l);
 
-  fmt::println("a2 (double): {:.16g}", da2);
-  fmt::println("a2 (double): {:.16g}", a2);
-  fmt::println("a1 (double): {:.16g}", da1);
-  fmt::println("a1 (double): {:.16g}", a1);
-  fmt::println("sl2 (double): {:.16g}", dsl2);
-  fmt::println("sl2 (double): {:.16g}", sl2);
+  stdex::println("a2 (double): {:.16g}", da2);
+  stdex::println("a2 (double): {:.16g}", a2);
+  stdex::println("a1 (double): {:.16g}", da1);
+  stdex::println("a1 (double): {:.16g}", a1);
+  stdex::println("sl2 (double): {:.16g}", dsl2);
+  stdex::println("sl2 (double): {:.16g}", sl2);
 
-  fmt::println("l2={:.16g}", l2);
-  fmt::println("NN={}", NN);
+  stdex::println("l2={:.16g}", l2);
+  stdex::println("NN={}", NN);
 
   ////////////////////////////////////////////////////////////////////////
   // Read vox HDF5 dataset
@@ -149,11 +148,11 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
   auto const Nz   = vox_out.read<int64_t>("Nz");
   auto const Npts = Nx * Ny * Nz;
   auto const Nb   = vox_out.read<int64_t>("Nb");
-  fmt::println("Nx={}", Nx);
-  fmt::println("Ny={}", Ny);
-  fmt::println("Nz={}", Nz);
-  fmt::println("Npts={}", Npts);
-  fmt::println("Nb={}", Nb);
+  stdex::println("Nx={}", Nx);
+  stdex::println("Ny={}", Ny);
+  stdex::println("Nz={}", Nz);
+  stdex::println("Npts={}", Npts);
+  stdex::println("Nb={}", Nb);
 
   //////////////////
   // bn_ixyz dataset
@@ -202,10 +201,10 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
   auto const Ns   = signals.read<int64_t>("Ns");
   auto const Nr   = signals.read<int64_t>("Nr");
   auto const diff = signals.read<bool>("diff");
-  fmt::println("Nt={}", Nt);
-  fmt::println("Ns={}", Ns);
-  fmt::println("Nr={}", Nr);
-  fmt::println("diff={}", diff);
+  stdex::println("Nt={}", Nt);
+  stdex::println("Ns={}", Ns);
+  stdex::println("Nr={}", Nr);
+  stdex::println("diff={}", diff);
 
   //////////////////
   // in_ixyz dataset
@@ -242,14 +241,14 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
   // integers
   //////////////////
   auto const Nm = materials.read<int8_t>("Nmat");
-  fmt::println("Nm={}", Nm);
+  stdex::println("Nm={}", Nm);
   PFFDTD_ASSERT(Nm <= MNm);
 
   auto Mb = materials.read<std::vector<int8_t>>("Mb");
   PFFDTD_ASSERT(std::cmp_equal(Mb.size(), Nm));
 
   for (int8_t i = 0; i < Nm; i++) {
-    fmt::println("Mb[{}]={}", i, Mb[i]);
+    stdex::println("Mb[{}]={}", i, Mb[i]);
   }
 
   //////////////////
@@ -258,7 +257,7 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
   auto mat_beta  = std::vector<double>(static_cast<size_t>(Nm));
   auto mat_quads = std::vector<MatQuad<double>>(static_cast<unsigned long>(Nm) * static_cast<size_t>(MMb));
   for (int8_t i = 0; i < Nm; i++) {
-    auto DEF = materials.read<std::vector<double>>(fmt::format("mat_{:02d}_DEF", i).c_str());
+    auto DEF = materials.read<std::vector<double>>(stdex::format("mat_{:02d}_DEF", i).c_str());
     PFFDTD_ASSERT(Mb[i] <= MMb);
     PFFDTD_ASSERT(std::cmp_equal(DEF.size(), Mb[i] * 3));
 
@@ -266,7 +265,7 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
       double const D = DEF[j * 3 + 0];
       double const E = DEF[j * 3 + 1];
       double const F = DEF[j * 3 + 2];
-      fmt::println("DEF[{},{}]=[{:.16g}, {:.16g}, {:.16g}] ", i, j, D, E, F);
+      stdex::println("DEF[{},{}]=[{:.16g}, {:.16g}, {:.16g}] ", i, j, D, E, F);
 
       // see 2016 ISMRA paper
       double const Dh = D / Ts;
@@ -299,7 +298,7 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
   // check bn_ixyz
   //////////////////
   check_inside_grid(bn_ixyz.data(), Nb, Nx, Ny, Nz);
-  fmt::println("bn_ixyz checked");
+  stdex::println("bn_ixyz checked");
 
   //////////////////
   // check adj_bn_bool and mat_bn
@@ -317,7 +316,7 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
       PFFDTD_ASSERT(mat_bn[i] == -1);
     }
   }
-  fmt::println("checked adj_bn against mat_bn.");
+  stdex::println("checked adj_bn against mat_bn.");
 
   //////////////////
   // bit-pack and check adj_bn
@@ -329,14 +328,14 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
       SET_BIT_VAL(adj_bn[i], j, adj_bn_bool[i * NN + j]);
     }
   }
-  fmt::println("adj_bn filled");
+  stdex::println("adj_bn filled");
 
   for (int64_t i = 0; i < Nb; i++) {
     for (int8_t j = 0; j < NN; j++) { // avoids race conditions
       PFFDTD_ASSERT(GET_BIT(adj_bn[i], j) == adj_bn_bool[i * NN + j]);
     }
   }
-  fmt::println("adj_bn double checked");
+  stdex::println("adj_bn double checked");
 
   //////////////////
   // calculate K_bn from adj_bn
@@ -348,7 +347,7 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
       K_bn[nb] = static_cast<int8_t>(K_bn[nb] + get_bit_as<int>(adj_bn[nb], nn));
     }
   }
-  fmt::println("K_bn calculated");
+  stdex::println("K_bn calculated");
 
   //////////////////
   // bit-pack and check bn_mask
@@ -369,7 +368,7 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
     PFFDTD_ASSERT(ii < Npts);
     bn_mask_raw[ii] = true;
   }
-  fmt::println("bn_mask_raw filled");
+  stdex::println("bn_mask_raw filled");
 
   for (int64_t j = 0; j < Nbm; j++) {
     for (int64_t q = 0; q < 8; q++) { // avoid race conditions
@@ -379,14 +378,14 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
       }
     }
   }
-  fmt::println("bn_mask double checked");
+  stdex::println("bn_mask double checked");
 
   // count Nbl
   int64_t Nbl = 0;
   for (int64_t i = 0; i < Nb; i++) {
     Nbl += static_cast<int64_t>(mat_bn[i] >= 0);
   }
-  fmt::println("Nbl = {}", Nbl);
+  stdex::println("Nbl = {}", Nbl);
   auto mat_bnl  = std::vector<int8_t>(static_cast<size_t>(Nbl));
   auto bnl_ixyz = std::vector<int64_t>(static_cast<size_t>(Nbl));
   auto ssaf_bnl = std::vector<double>(static_cast<size_t>(Nbl));
@@ -403,7 +402,7 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
     PFFDTD_ASSERT(j == Nbl);
   }
 
-  fmt::println("separated non-rigid bn");
+  stdex::println("separated non-rigid bn");
 
   // ABC ndoes
   int64_t const Nyf = grid == Grid::FCC_FOLDED ? 2 * (Ny - 1) : Ny; // full Ny dim, taking into account FCC fold
@@ -441,7 +440,7 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
       }
     }
     PFFDTD_ASSERT(ii == Nba);
-    fmt::println("ABC nodes");
+    stdex::println("ABC nodes");
     if (grid == Grid::FCC_FOLDED) { // need to sort bna_ixyz
       auto bna_sort_keys = std::vector<int64_t>(static_cast<size_t>(Nba));
       sort_keys(bna_ixyz.data(), bna_sort_keys.data(), Nba);
@@ -455,7 +454,7 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
         Q_bna[cc] = Q_bna_sorted[cc];
       }
 
-      fmt::println("sorted ABC nodes for FCC/GPU");
+      stdex::println("sorted ABC nodes for FCC/GPU");
     }
   }
 
@@ -575,9 +574,9 @@ void printLastSample(Simulation3D const& sim) {
   double const* u_out        = sim.u_out.get();
   int64_t const* out_reorder = sim.out_reorder.data();
   // print last samples
-  fmt::println("RAW OUTPUTS");
+  stdex::println("RAW OUTPUTS");
   for (int64_t nr = 0; nr < Nr; nr++) {
-    fmt::println("receiver {}", nr);
+    stdex::println("receiver {}", nr);
     for (int64_t n = Nt - 5; n < Nt; n++) {
       printf("sample %ld: %.16e\n", static_cast<long>(n), u_out[out_reorder[nr] * Nt + n]);
     }
