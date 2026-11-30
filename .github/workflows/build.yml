@@ -162,14 +162,14 @@ jobs:
 
   sycl:
     name: SYCL ${{ matrix.sycl }}
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         sycl:
-          - "2026.2.0"
+          - "2026.2.1"
     container:
-      image: intel/oneapi-toolkit:${{ matrix.sycl }}-devel-ubuntu26.04
+      image: intel/oneapi-toolkit:${{ matrix.sycl }}-devel-ubuntu24.04
     defaults:
       run:
         shell: bash
