@@ -91,7 +91,7 @@ class ProcessOutputs:
                 pass
             h5f.create_dataset('r_out', data=r_out)
 
-        r_out_f = _apply_lowcut(r_out, 1/Ts, fcut, N_order, apply_int)
+        r_out_f = apply_lowcut(r_out, 1/Ts, fcut, N_order, apply_int)
         self.print('initial process done')
 
         self.r_out = r_out
@@ -99,7 +99,7 @@ class ProcessOutputs:
 
     def apply_lowpass(self, fcut: float, N_order=8, symmetric=True):
         # lowpass filter for fmax (to remove freqs with too much numerical dispersion)
-        self.r_out_f = _apply_lowpass(self.r_out_f, self.Fs_f, fcut, N_order, symmetric)
+        self.r_out_f = apply_lowpass(self.r_out_f, self.Fs_f, fcut, N_order, symmetric)
 
     def resample(self, Fs_f=48e3):
         # resample with resampy, 48kHz default
@@ -229,7 +229,7 @@ class ProcessOutputs:
             h5f.create_dataset('Fs_f', data=self.Fs_f)
 
 
-def _apply_lowcut(
+def apply_lowcut(
     y: np.ndarray,
     fs: float,
     fcut: float,
@@ -261,7 +261,7 @@ def _apply_lowcut(
     return np.copy(y)
 
 
-def _apply_lowpass(
+def apply_lowpass(
     y: np.ndarray,
     fs: float,
     fcut: float,

@@ -9,7 +9,7 @@ root_dir="$(cd "$(dirname "$0")" && pwd)"
 pffdtd_engine="$root_dir/build/src/cpp/pffdtd-engine"
 # pffdtd_engine="$root_dir/cmake-build-cuda/src/cpp/pffdtd-engine"
 
-sim_name="InfiniteBaffle"
+sim_name="Modes"
 sim_setup="${sim_name}.py"
 sim_dir="$root_dir/sim_data/$sim_name/gpu"
 
@@ -29,7 +29,7 @@ cd "$model_dir"
 pffdtd sim3d setup "$sim_setup"
 
 # Run sim
-OMP_PLACES=cores OMP_PROC_BIND=close OMP_NUM_THREADS=16 $pffdtd_engine sim3d -e cpu -p "32" -s "$sim_dir"
+OMP_PLACES=cores OMP_PROC_BIND=close OMP_NUM_THREADS=16 $pffdtd_engine sim3d -e cpu -p "64" -s "$sim_dir"
 # nsys profile --force-overwrite true -t cuda,osrt,nvtx --sample=none -o prof $pffdtd_engine sim3d -e cuda -p "64" -s "$sim_dir"
 # /usr/local/cuda-12.6/bin/ncu \
 #     --kernel-name-base demangled \

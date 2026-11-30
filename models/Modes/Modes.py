@@ -18,7 +18,7 @@ class Modes(Setup3D):
         'Floor': 'sabine_03.h5',
         'Walls': 'sabine_03.h5',
     }
-    duration = 7.0
+    duration = 5.0
     Tc = 20
     rh = 50
     fcc = False

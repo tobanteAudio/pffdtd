@@ -10,11 +10,12 @@ from resampy import resample
 from scipy import signal
 
 from pffdtd.signals.wavfile import save_as_wav_files
+from pffdtd.sim3d.process_outputs import apply_lowcut, apply_lowpass
 
 
 def process_outputs(
     sim_dir: pathlib.Path,
-    out_file: pathlib.Path,
+    in_file: pathlib.Path,
     *,
     resample_Fs: float | None = None,
     fcut_lowcut: float = 10.0,
@@ -30,28 +31,23 @@ def process_outputs(
 
     Ts = 1/fs
 
-    with h5py.File(out_file, 'r') as h5f:
+    with h5py.File(in_file, 'r') as h5f:
         out: np.ndarray = h5f['out'][...]
 
-    print(f"{out_file=}")
+    print(f"{in_file=}")
     print(f"{fs=:.3f} Hz")
     print(f"len={out.shape[-1]/fs:.2f} s")
     print(f"{out.shape=}")
 
-    if diff:
-        b = Ts/2*np.array([1, 1])
-        a = np.array([1, -1])
-        out = signal.lfilter(b, a, out)
-
-    out /= np.max(np.abs(out))
-
-    sos = signal.butter(order_lowcut, fcut_lowcut, fs=fs, btype='high', output='sos')
-    out = signal.sosfilt(sos, out)
-
-    sos = signal.butter(order_lowpass, fcut_lowpass, fs=fs, btype='low', output='sos')
-    out = signal.sosfilt(sos, out)
-
+    out = apply_lowcut(out, fs, fcut_lowcut, order_lowcut, apply_int=diff)
     out_f = resample(out, fs, resample_Fs, filter='kaiser_best')
+    out_f = apply_lowpass(out_f, resample_Fs, fcut_lowpass, order_lowpass, symmetric=True)
+    out_f /= np.max(np.abs(out_f))
+
+    with h5py.File(in_file.with_stem(f'{in_file.stem}-processed'), 'w') as h5f:
+        h5f.create_dataset('out', data=out_f)
+        h5f.create_dataset('fs', data=resample_Fs)
+
     save_as_wav_files(out_f, resample_Fs, sim_dir, True)
 
 
@@ -59,11 +55,11 @@ def process_outputs(
 @click.option('--diff', is_flag=True)
 @click.option('--fmin', default=20.0)
 @click.option('--sim_dir', type=click.Path(exists=True, path_type=pathlib.Path))
-@click.argument('out_file', nargs=1,  type=click.Path(exists=True, path_type=pathlib.Path))
-def main(fmin, diff, sim_dir, out_file) -> None:
+@click.argument('in_file', nargs=1,  type=click.Path(exists=True, path_type=pathlib.Path))
+def main(fmin, diff, sim_dir, in_file) -> None:
     process_outputs(
         sim_dir,
-        out_file,
+        in_file,
         resample_Fs=48000,
         fcut_lowcut=fmin,
         diff=diff,
