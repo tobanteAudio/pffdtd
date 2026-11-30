@@ -13,6 +13,8 @@ Checks:
   - -cert-str34-c
 
   - clang-analyzer-*
+  - -clang-analyzer-core.CallAndMessage
+
   - clang-diagnostics-*
   - concurrency-*
 
@@ -20,6 +22,7 @@ Checks:
   - -cppcoreguidelines-macro-usage
   - -cppcoreguidelines-owning-memory
   - -cppcoreguidelines-pro-bounds-array-to-pointer-decay
+  - -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access
   - -cppcoreguidelines-pro-bounds-constant-array-index
   - -cppcoreguidelines-pro-bounds-pointer-arithmetic
   - -cppcoreguidelines-pro-type-reinterpret-cast
@@ -27,7 +30,6 @@ Checks:
   - hicpp-*
   - -hicpp-explicit-conversions
   - -hicpp-no-array-decay
-  - -hicpp-signed-bitwise
 
   - misc-*
   - -misc-confusable-identifiers
@@ -48,10 +50,12 @@ Checks:
   - readability-identifier-naming
   - -readability-identifier-length
   - -readability-math-missing-parentheses
+  - -readability-trailing-comma
   - -readability-use-concise-preprocessor-directives
 
   - -*-avoid-c-arrays
   - -*-magic-numbers
+  - -*-signed-bitwise
   - -*-vararg
 
 FormatStyle: file
