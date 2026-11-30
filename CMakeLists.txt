@@ -56,4 +56,9 @@ if(PFFDTD_ENABLE_SYCL_ONEAPI)
     set(PFFDTD_HAS_SYCL ON)
 endif()
 
+if(PFFDTD_ENABLE_METAL AND APPLE)
+    FetchContent_Declare(metal-cpp GIT_REPOSITORY "https://github.com/apple/metal-cpp" GIT_TAG "release/metal-cpp_macOS27.0.1_iOS27.0.1" GIT_SHALLOW TRUE)
+    FetchContent_MakeAvailable(metal-cpp)
+endif()
+
 add_subdirectory(src/cpp)
