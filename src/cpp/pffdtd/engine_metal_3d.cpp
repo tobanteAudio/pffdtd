@@ -332,7 +332,7 @@ auto run(Simulation3D const& sim) {
   }
 
   auto const* output = static_cast<Real const*>(u_out->contents());
-  for (auto i{0UL}; i < static_cast<size_t>(Nr * Nt); ++i) {
+  for (auto i{0UL}; std::cmp_less(i, Nr * Nt); ++i) {
     sim.u_out[i] = output[i];
   }
 }

@@ -208,7 +208,7 @@ auto run(Simulation2D const& sim) {
   auto outputs_f64 = stdex::mdarray<double, stdex::dextents<size_t, 2>>(Nr, Nt);
 
   auto const* outputs_f32 = static_cast<float const*>(out->contents());
-  for (auto i{0UL}; i < static_cast<size_t>(Nr * Nt); ++i) {
+  for (auto i{0UL}; std::cmp_less(i, Nr * Nt); ++i) {
     outputs_f64.data()[i] = outputs_f32[i];
   }
 

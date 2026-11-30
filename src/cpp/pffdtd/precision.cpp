@@ -20,7 +20,7 @@ auto getEpsilon(Precision precision) -> double {
     default: break;
   }
 
-  raisef<std::invalid_argument>("invalid precision = {}", int(precision));
+  raisef<std::invalid_argument>("invalid precision = {}", static_cast<int>(precision));
 }
 
 auto getMinMaxExponent(Precision precision) -> std::pair<int, int> {
@@ -38,7 +38,7 @@ auto getMinMaxExponent(Precision precision) -> std::pair<int, int> {
     default: break;
   }
 
-  raisef<std::invalid_argument>("invalid precision = {}", int(precision));
+  raisef<std::invalid_argument>("invalid precision = {}", static_cast<int>(precision));
 }
 
 } // namespace pffdtd

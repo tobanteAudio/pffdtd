@@ -130,7 +130,7 @@ auto run3D(Arguments::Sim3D const& args) {
 
 } // namespace
 
-auto main(int argc, char** argv) -> int {
+auto main(int argc, char* const* argv) -> int {
   auto app  = CLI::App{"pffdtd-engine"};
   auto args = Arguments{};
 
@@ -162,7 +162,7 @@ auto main(int argc, char** argv) -> int {
     auto const sim    = pffdtd::loadSimulation2D(simDir);
     auto const out    = engine(sim, args.sim2d.precision);
 
-    auto results = pffdtd::HDF5Writer{simDir / args.sim2d.out};
+    auto const results = pffdtd::HDF5Writer{simDir / args.sim2d.out};
     results.write("out", out);
 
     auto const stop = pffdtd::getTime();

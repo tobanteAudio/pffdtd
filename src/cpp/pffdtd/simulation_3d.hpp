@@ -71,7 +71,7 @@ auto scaleInput(Simulation3D& sim) -> void;
 auto printLastSample(Simulation3D const& sim) -> void;
 auto writeOutputs(Simulation3D const& sim, std::filesystem::path const& simDir) -> void;
 
-inline void rescaleOutput(Simulation3D& sim) {
+inline void rescaleOutput(Simulation3D const& sim) {
   int64_t const Nt = sim.Nt;
   int64_t const Nr = sim.Nr;
   double infac     = sim.infac;

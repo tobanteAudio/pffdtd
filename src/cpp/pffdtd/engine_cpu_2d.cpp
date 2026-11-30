@@ -35,10 +35,10 @@ auto run(Simulation2D const& sim) {
   auto u2_buf  = stdex::mdarray<Real, stdex::dextents<size_t, 1>>(Npts);
   auto out_buf = stdex::mdarray<double, stdex::dextents<size_t, 2>>(Nr, Nt);
 
-  auto u0  = u0_buf.to_mdspan();
-  auto u1  = u1_buf.to_mdspan();
-  auto u2  = u2_buf.to_mdspan();
-  auto out = out_buf.to_mdspan();
+  auto u0        = u0_buf.to_mdspan();
+  auto u1        = u1_buf.to_mdspan();
+  auto u2        = u2_buf.to_mdspan();
+  auto const out = out_buf.to_mdspan();
 
   auto elapsedAir      = std::chrono::nanoseconds{0};
   auto elapsedBoundary = std::chrono::nanoseconds{0};
@@ -114,10 +114,10 @@ auto run(Simulation2D const& sim) {
     }
 
     // Rotate buffers
-    auto tmp = u2;
-    u2       = u1;
-    u1       = u0;
-    u0       = tmp;
+    auto const tmp = u2;
+    u2             = u1;
+    u1             = u0;
+    u0             = tmp;
 
     auto const now           = getTime();
     auto const elapsed       = now - start;

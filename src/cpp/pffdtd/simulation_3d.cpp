@@ -124,7 +124,7 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
   auto const a1  = static_cast<double>(da1);
   auto const a2  = static_cast<double>(da2);
   auto const sl2 = static_cast<double>(dsl2);
-  auto const lo2 = static_cast<double>(0.5 * l);
+  auto const lo2 = (0.5 * l);
 
   fmt::println("a2 (double): {:.16g}", da2);
   fmt::println("a2 (double): {:.16g}", a2);
@@ -164,8 +164,8 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
   //////////////////
   // adj_bn dataset
   //////////////////
-  expected_ndims   = 2;
-  auto adj_bn_bool = read<bool>(vox_out, "adj_bn", expected_ndims, dims);
+  expected_ndims         = 2;
+  auto const adj_bn_bool = read<bool>(vox_out, "adj_bn", expected_ndims, dims);
   PFFDTD_ASSERT(std::cmp_equal(dims[0], Nb));
   PFFDTD_ASSERT(std::cmp_equal(dims[1], NN));
 
@@ -181,12 +181,12 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
   auto saf_bn = vox_out.read<std::vector<double>>("saf_bn");
   PFFDTD_ASSERT(std::cmp_equal(saf_bn.size(), Nb));
 
-  auto ssaf_bn = std::vector<double>(size_t(Nb));
+  auto ssaf_bn = std::vector<double>(static_cast<size_t>(Nb));
   for (int64_t i = 0; i < Nb; i++) {
     if (isFCC(grid)) {
-      ssaf_bn[i] = (double)(0.5 / std::numbers::sqrt2) * saf_bn[i]; // rescale for S*h/V and cast
+      ssaf_bn[i] = (0.5 / std::numbers::sqrt2) * saf_bn[i]; // rescale for S*h/V and cast
     } else {
-      ssaf_bn[i] = (double)saf_bn[i]; // just cast
+      ssaf_bn[i] = static_cast<double>(saf_bn[i]); // just cast
     }
   }
 
@@ -255,8 +255,8 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
   //////////////////
   // DEF (RLC) datasets
   //////////////////
-  auto mat_beta  = std::vector<double>(size_t(Nm));
-  auto mat_quads = std::vector<MatQuad<double>>(static_cast<unsigned long>(Nm) * size_t(MMb));
+  auto mat_beta  = std::vector<double>(static_cast<size_t>(Nm));
+  auto mat_quads = std::vector<MatQuad<double>>(static_cast<unsigned long>(Nm) * static_cast<size_t>(MMb));
   for (int8_t i = 0; i < Nm; i++) {
     auto DEF = materials.read<std::vector<double>>(fmt::format("mat_{:02d}_DEF", i).c_str());
     PFFDTD_ASSERT(Mb[i] <= MMb);
@@ -282,12 +282,12 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
       PFFDTD_ASSERT(not std::isinf(bd));
       PFFDTD_ASSERT(not std::isnan(bd));
 
-      int32_t const mij  = (int32_t)MMb * i + j;
-      mat_quads[mij].b   = (double)b;
-      mat_quads[mij].bd  = (double)bd;
-      mat_quads[mij].bDh = (double)bDh;
-      mat_quads[mij].bFh = (double)bFh;
-      mat_beta[i] += (double)b;
+      int32_t const mij  = static_cast<int32_t>(MMb) * i + j;
+      mat_quads[mij].b   = b;
+      mat_quads[mij].bd  = bd;
+      mat_quads[mij].bDh = bDh;
+      mat_quads[mij].bFh = bFh;
+      mat_beta[i] += b;
     }
   }
 
@@ -322,7 +322,7 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
   //////////////////
   // bit-pack and check adj_bn
   //////////////////
-  auto adj_bn = std::vector<uint16_t>(size_t(Nb));
+  auto adj_bn = std::vector<uint16_t>(static_cast<size_t>(Nb));
 
   for (int64_t i = 0; i < Nb; i++) {
     for (int8_t j = 0; j < NN; j++) {
@@ -341,7 +341,7 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
   //////////////////
   // calculate K_bn from adj_bn
   //////////////////
-  auto K_bn = std::vector<int8_t>(size_t(Nb));
+  auto K_bn = std::vector<int8_t>(static_cast<size_t>(Nb));
   for (int64_t nb = 0; nb < Nb; nb++) {
     K_bn[nb] = 0;
     for (uint8_t nn = 0; std::cmp_less(nn, NN); nn++) {
@@ -355,14 +355,14 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
   //////////////////
   // make compressed bit-mask
   int64_t const Nbm = (Npts - 1) / 8 + 1;
-  auto bn_mask      = std::vector<uint8_t>(size_t(Nbm)); // one bit per
+  auto bn_mask      = std::vector<uint8_t>(static_cast<size_t>(Nbm)); // one bit per
   for (int64_t i = 0; i < Nb; i++) {
     int64_t const ii = bn_ixyz[i];
     SET_BIT(bn_mask[ii >> 3], ii % 8);
   }
 
   // create bn_mask_raw to double check
-  auto bn_mask_raw = std::vector<bool>(size_t(Npts));
+  auto bn_mask_raw = std::vector<bool>(static_cast<size_t>(Npts));
 
   for (int64_t i = 0; i < Nb; i++) {
     int64_t const ii = bn_ixyz[i];
@@ -412,7 +412,7 @@ void check_inside_grid(int64_t const* idx, int64_t N, int64_t Nx, int64_t Ny, in
     Nba /= 2;
   }
 
-  auto bna_ixyz = std::vector<int64_t>(size_t(Nba));
+  auto bna_ixyz = std::vector<int64_t>(static_cast<size_t>(Nba));
   auto Q_bna    = std::vector<int8_t>(Nba);
   {
     int64_t ii = 0;
@@ -553,8 +553,8 @@ void scaleInput(Simulation3D& sim) {
 
 void writeOutputs(Simulation3D const& sim, std::filesystem::path const& simDir) {
   auto const* out_reorder = sim.out_reorder.data();
-  auto Nt                 = static_cast<size_t>(sim.Nt);
-  auto Nr                 = static_cast<size_t>(sim.Nr);
+  auto const Nt           = static_cast<size_t>(sim.Nt);
+  auto const Nr           = static_cast<size_t>(sim.Nr);
   auto u_out              = stdex::mdarray<double, stdex::dextents<size_t, 2>>(Nr, Nt);
 
   // write outputs in correct order
@@ -564,7 +564,7 @@ void writeOutputs(Simulation3D const& sim, std::filesystem::path const& simDir) 
     }
   }
 
-  auto writer = HDF5Writer{simDir / "sim_outs.h5"};
+  auto const writer = HDF5Writer{simDir / "sim_outs.h5"};
   writer.write("u_out", u_out);
   std::puts("wrote output dataset");
 }
@@ -579,7 +579,7 @@ void printLastSample(Simulation3D const& sim) {
   for (int64_t nr = 0; nr < Nr; nr++) {
     fmt::println("receiver {}", nr);
     for (int64_t n = Nt - 5; n < Nt; n++) {
-      printf("sample %ld: %.16e\n", long(n), u_out[out_reorder[nr] * Nt + n]);
+      printf("sample %ld: %.16e\n", static_cast<long>(n), u_out[out_reorder[nr] * Nt + n]);
     }
   }
 }

@@ -53,23 +53,23 @@ struct HDF5Reader {
     } else if constexpr (std::is_same_v<T, bool>) {
       return static_cast<bool>(read<int8_t>(dataset));
     } else {
-      auto set = H5Dopen(_handle, dataset, H5P_DEFAULT);
+      auto const set = H5Dopen(_handle, dataset, H5P_DEFAULT);
       if constexpr (std::is_same_v<T, int64_t>) {
-        auto val  = T{};
-        auto* ptr = static_cast<void*>(&val);
-        auto err  = H5Dread(set, H5T_NATIVE_INT64, H5S_ALL, H5S_ALL, H5P_DEFAULT, ptr);
+        auto val       = T{};
+        auto* ptr      = static_cast<void*>(&val);
+        auto const err = H5Dread(set, H5T_NATIVE_INT64, H5S_ALL, H5S_ALL, H5P_DEFAULT, ptr);
         checkErrorAndCloseDataset(dataset, set, err);
         return val;
       } else if constexpr (std::is_same_v<T, int8_t>) {
-        auto val  = T{};
-        auto* ptr = static_cast<void*>(&val);
-        auto err  = H5Dread(set, H5T_NATIVE_INT8, H5S_ALL, H5S_ALL, H5P_DEFAULT, ptr);
+        auto val       = T{};
+        auto* ptr      = static_cast<void*>(&val);
+        auto const err = H5Dread(set, H5T_NATIVE_INT8, H5S_ALL, H5S_ALL, H5P_DEFAULT, ptr);
         checkErrorAndCloseDataset(dataset, set, err);
         return val;
       } else if constexpr (std::is_same_v<T, double>) {
-        auto val  = T{};
-        auto* ptr = static_cast<void*>(&val);
-        auto err  = H5Dread(set, H5T_NATIVE_DOUBLE, H5S_ALL, H5S_ALL, H5P_DEFAULT, ptr);
+        auto val       = T{};
+        auto* ptr      = static_cast<void*>(&val);
+        auto const err = H5Dread(set, H5T_NATIVE_DOUBLE, H5S_ALL, H5S_ALL, H5P_DEFAULT, ptr);
         checkErrorAndCloseDataset(dataset, set, err);
         return val;
       } else {
@@ -82,40 +82,40 @@ struct HDF5Reader {
 
   template<typename T>
   [[nodiscard]] auto readBuffer(char const* dataset) -> std::vector<T> {
-    auto set   = H5Dopen(_handle, dataset, H5P_DEFAULT);
-    auto space = H5Dget_space(set);
+    auto const set   = H5Dopen(_handle, dataset, H5P_DEFAULT);
+    auto const space = H5Dget_space(set);
 
     // auto ndims = 1;
     // PFFDTD_ASSERT(H5Sget_simple_extent_ndims(space) == ndims);
 
-    auto ndims = H5Sget_simple_extent_ndims(space);
-    auto dims  = std::array<hsize_t, 3>{};
+    auto const ndims = H5Sget_simple_extent_ndims(space);
+    auto dims        = std::array<hsize_t, 3>{};
     H5Sget_simple_extent_dims(space, dims.data(), nullptr);
 
-    auto size = ndims == 1 ? dims[0] : dims[0] * dims[1];
+    auto const size = ndims == 1 ? dims[0] : dims[0] * dims[1];
 
     if constexpr (std::is_same_v<T, int64_t>) {
-      auto type = H5T_NATIVE_INT64;
-      auto buf  = std::vector<T>(size);
-      auto err  = H5Dread(set, type, H5S_ALL, H5S_ALL, H5P_DEFAULT, buf.data());
+      auto const type = H5T_NATIVE_INT64;
+      auto buf        = std::vector<T>(size);
+      auto const err  = H5Dread(set, type, H5S_ALL, H5S_ALL, H5P_DEFAULT, buf.data());
       checkErrorAndCloseDataset(dataset, set, err);
       return buf;
     } else if constexpr (std::is_same_v<T, uint8_t>) {
-      auto type = H5T_NATIVE_UINT8;
-      auto buf  = std::vector<T>(size);
-      auto err  = H5Dread(set, type, H5S_ALL, H5S_ALL, H5P_DEFAULT, buf.data());
+      auto const type = H5T_NATIVE_UINT8;
+      auto buf        = std::vector<T>(size);
+      auto const err  = H5Dread(set, type, H5S_ALL, H5S_ALL, H5P_DEFAULT, buf.data());
       checkErrorAndCloseDataset(dataset, set, err);
       return buf;
     } else if constexpr (std::is_same_v<T, int8_t>) {
-      auto type = H5T_NATIVE_INT8;
-      auto buf  = std::vector<T>(size);
-      auto err  = H5Dread(set, type, H5S_ALL, H5S_ALL, H5P_DEFAULT, buf.data());
+      auto const type = H5T_NATIVE_INT8;
+      auto buf        = std::vector<T>(size);
+      auto const err  = H5Dread(set, type, H5S_ALL, H5S_ALL, H5P_DEFAULT, buf.data());
       checkErrorAndCloseDataset(dataset, set, err);
       return buf;
     } else if constexpr (std::is_same_v<T, double>) {
-      auto type = H5T_NATIVE_DOUBLE;
-      auto buf  = std::vector<T>(size);
-      auto err  = H5Dread(set, type, H5S_ALL, H5S_ALL, H5P_DEFAULT, buf.data());
+      auto const type = H5T_NATIVE_DOUBLE;
+      auto buf        = std::vector<T>(size);
+      auto const err  = H5Dread(set, type, H5S_ALL, H5S_ALL, H5P_DEFAULT, buf.data());
       checkErrorAndCloseDataset(dataset, set, err);
       return buf;
     } else {
@@ -155,12 +155,12 @@ struct HDF5Writer {
         static_cast<hsize_t>(buf.extent(1)),
     };
 
-    auto def  = H5P_DEFAULT;
-    auto type = H5T_NATIVE_DOUBLE;
+    auto const def  = H5P_DEFAULT;
+    auto const type = H5T_NATIVE_DOUBLE;
 
-    auto space  = H5Screate_simple(2, dims, nullptr);
-    auto set    = H5Dcreate(_handle, name, type, space, def, def, def);
-    auto status = H5Dwrite(set, type, H5S_ALL, H5S_ALL, def, buf.data_handle());
+    auto const space = H5Screate_simple(2, dims, nullptr);
+    auto const set   = H5Dcreate(_handle, name, type, space, def, def, def);
+    auto status      = H5Dwrite(set, type, H5S_ALL, H5S_ALL, def, buf.data_handle());
 
     if (status != 0) {
       raise<std::runtime_error>("error writing dataset\n");
@@ -183,8 +183,8 @@ struct HDF5Writer {
 
 template<typename T>
 [[nodiscard]] auto read(HDF5Reader& reader, char const* dset_str, int ndims, hsize_t* dims) -> std::unique_ptr<T[]> {
-  auto dset   = H5Dopen(reader.handle(), dset_str, H5P_DEFAULT);
-  auto dspace = H5Dget_space(dset);
+  auto const dset   = H5Dopen(reader.handle(), dset_str, H5P_DEFAULT);
+  auto const dspace = H5Dget_space(dset);
   PFFDTD_ASSERT(H5Sget_simple_extent_ndims(dspace) == ndims);
 
   uint64_t N = 0;
