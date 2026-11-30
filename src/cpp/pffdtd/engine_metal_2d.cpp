@@ -47,7 +47,7 @@ auto toFloat(std::vector<double> const& buf) {
 }
 
 auto run(Simulation2D const& sim) {
-  auto const pool = NS::TransferPtr(NS::AutoreleasePool::alloc()->init());
+  auto const pool = adoptMetal(NS::AutoreleasePool::alloc()->init());
 
   summary(sim);
 
@@ -70,12 +70,12 @@ auto run(Simulation2D const& sim) {
   };
 
   // Device
-  auto const device = NS::TransferPtr(MTL::CreateSystemDefaultDevice());
+  auto const device = adoptMetal(MTL::CreateSystemDefaultDevice());
   PFFDTD_ASSERT(device);
   summary(device.get());
 
   // Library
-  auto const library = NS::TransferPtr(device->newDefaultLibrary());
+  auto const library = adoptMetal(device->newDefaultLibrary());
   PFFDTD_ASSERT(library);
 
   auto const airUpdateKernel   = makeComputePipeline(library.get(), "pffdtd::sim2d::airUpdate");
@@ -97,7 +97,7 @@ auto run(Simulation2D const& sim) {
   auto const out_ixy   = makeBuffer(device.get(), sim.out_ixy, MTL::ResourceStorageModeShared);
   auto const in_ixy    = makeBuffer(device.get(), sim.in_ixy, MTL::ResourceStorageModeShared);
   auto const in_sigs   = makeBuffer(device.get(), in_sigs_f32, MTL::ResourceStorageModeShared);
-  auto const constants = NS::TransferPtr(device->newBuffer(&c, sizeof(c), MTL::ResourceStorageModeShared));
+  auto const constants = adoptMetal(device->newBuffer(&c, sizeof(c), MTL::ResourceStorageModeShared));
   PFFDTD_ASSERT(constants);
 
   auto u0        = makeEmptyBuffer<float>(device.get(), Npts, MTL::ResourceStorageModeShared);
@@ -106,7 +106,7 @@ auto run(Simulation2D const& sim) {
   auto const out = makeEmptyBuffer<float>(device.get(), Nr * Nt, MTL::ResourceStorageModeShared);
 
   // Queue
-  auto const commandQueue = NS::TransferPtr(device->newCommandQueue());
+  auto const commandQueue = adoptMetal(device->newCommandQueue());
   PFFDTD_ASSERT(commandQueue);
 
   auto const start = getTime();
@@ -114,10 +114,10 @@ auto run(Simulation2D const& sim) {
   for (int64_t n{0}; n < Nt; ++n) {
     auto const sampleStart = getTime();
 
-    auto const timestepPool = NS::TransferPtr(NS::AutoreleasePool::alloc()->init());
+    auto const timestepPool = adoptMetal(NS::AutoreleasePool::alloc()->init());
     auto* commandBuffer     = commandQueue->commandBuffer();
 
-    auto const timestep = NS::TransferPtr(device->newBuffer(&n, sizeof(n), MTL::ResourceStorageModeShared));
+    auto const timestep = adoptMetal(device->newBuffer(&n, sizeof(n), MTL::ResourceStorageModeShared));
     PFFDTD_ASSERT(timestep);
 
     // Air Update

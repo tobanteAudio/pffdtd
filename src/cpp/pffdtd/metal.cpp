@@ -20,12 +20,12 @@ void summary(MTL::Device const* device) {
   fmt::println("  - Max threadgroup memory size: {} bytes\n", device->maxThreadgroupMemoryLength());
 }
 
-auto makeComputePipeline(MTL::Library* library, char const* function) -> NS::SharedPtr<MTL::ComputePipelineState> {
-  auto const kernel = NS::TransferPtr(library->newFunction(NS::String::string(function, NS::UTF8StringEncoding)));
+auto makeComputePipeline(MTL::Library* library, char const* function) -> MetalPtr<MTL::ComputePipelineState> {
+  auto const kernel = adoptMetal(library->newFunction(NS::String::string(function, NS::UTF8StringEncoding)));
   PFFDTD_ASSERT(kernel);
 
-  NS::Error* error    = nullptr;
-  auto const pipeline = NS::TransferPtr(library->device()->newComputePipelineState(kernel.get(), &error));
+  NS::Error* error = nullptr;
+  auto pipeline    = adoptMetal(library->device()->newComputePipelineState(kernel.get(), &error));
   PFFDTD_ASSERT(error == nullptr);
   PFFDTD_ASSERT(pipeline);
 

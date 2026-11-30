@@ -55,17 +55,17 @@ auto threadsPerThreadgroup3D(MTL::ComputePipelineState const* pipeline) -> MTL::
 
 template<typename Real>
 auto run(Simulation3D const& sim) {
-  auto const pool = NS::TransferPtr(NS::AutoreleasePool::alloc()->init());
+  auto const pool = adoptMetal(NS::AutoreleasePool::alloc()->init());
 
   PFFDTD_ASSERT(sim.grid == Grid::CART);
 
   // Device
-  auto const device = NS::TransferPtr(MTL::CreateSystemDefaultDevice());
+  auto const device = adoptMetal(MTL::CreateSystemDefaultDevice());
   PFFDTD_ASSERT(device);
   summary(device.get());
 
   // Library
-  auto const library = NS::TransferPtr(device->newDefaultLibrary());
+  auto const library = adoptMetal(device->newDefaultLibrary());
   PFFDTD_ASSERT(library);
 
   auto const kernelAirCart         = makeComputePipeline(library.get(), "pffdtd::sim3d::airUpdateCart");
@@ -159,12 +159,12 @@ auto run(Simulation3D const& sim) {
       .Nr   = Nr,
       .Nt   = Nt,
   };
-  auto const constants = NS::TransferPtr(device->newBuffer(&c, sizeof(c), MTL::ResourceStorageModeShared));
+  auto const constants = adoptMetal(device->newBuffer(&c, sizeof(c), MTL::ResourceStorageModeShared));
 
   PFFDTD_ASSERT(constants);
 
   // Queue
-  auto const commandQueue = NS::TransferPtr(device->newCommandQueue());
+  auto const commandQueue = adoptMetal(device->newCommandQueue());
   PFFDTD_ASSERT(commandQueue);
 
   fmt::println("START");
@@ -172,9 +172,9 @@ auto run(Simulation3D const& sim) {
   for (int64_t n = 0; n < Nt; n++) {
     auto const sampleStart = getTime();
 
-    auto const timestepPool = NS::TransferPtr(NS::AutoreleasePool::alloc()->init());
+    auto const timestepPool = adoptMetal(NS::AutoreleasePool::alloc()->init());
     auto* commandBuffer     = commandQueue->commandBuffer();
-    auto const timestep     = NS::TransferPtr(device->newBuffer(&n, sizeof(n), MTL::ResourceStorageModeShared));
+    auto const timestep     = adoptMetal(device->newBuffer(&n, sizeof(n), MTL::ResourceStorageModeShared));
     PFFDTD_ASSERT(timestep);
 
     // Copy the previous state at the absorbing boundary.

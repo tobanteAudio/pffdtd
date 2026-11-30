@@ -94,7 +94,7 @@ auto print(ProgressReport const& progress) -> void {
     }
   }
 
-  auto const est_total = elapsed * Nt / n;
+  auto const est_total = elapsed * Nt / (n + 1.0);
 
   auto const sec = static_cast<int>(elapsed);
   auto const h_e = (sec / 3600);

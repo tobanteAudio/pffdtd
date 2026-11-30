@@ -13,8 +13,6 @@ Checks:
   - -cert-str34-c
 
   - clang-analyzer-*
-  - -clang-analyzer-core.CallAndMessage
-
   - clang-diagnostics-*
   - concurrency-*
 
