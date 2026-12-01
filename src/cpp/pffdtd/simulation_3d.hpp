@@ -7,7 +7,6 @@
 #include "pffdtd/mat_quad.hpp"
 #include "pffdtd/precision.hpp"
 
-#include <algorithm>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -68,16 +67,8 @@ struct Simulation3D {
 
 [[nodiscard]] auto loadSimulation3D(std::filesystem::path const& simDir, Precision precision) -> Simulation3D;
 auto scaleInput(Simulation3D& sim) -> void;
+auto rescaleOutput(Simulation3D const& sim) -> void;
 auto printLastSample(Simulation3D const& sim) -> void;
 auto writeOutputs(Simulation3D const& sim, std::filesystem::path const& simDir) -> void;
-
-inline void rescaleOutput(Simulation3D const& sim) {
-  int64_t const Nt = sim.Nt;
-  int64_t const Nr = sim.Nr;
-  double infac     = sim.infac;
-  double* u_out    = sim.u_out.get();
-
-  std::transform(u_out, u_out + Nr * Nt, u_out, [infac](auto sample) { return sample * infac; });
-}
 
 } // namespace pffdtd

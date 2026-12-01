@@ -9,10 +9,13 @@
 #include "pffdtd/print.hpp"
 #include "pffdtd/utility.hpp"
 
+#include <algorithm>
 #include <cfloat>
+#include <cstddef>
 #include <cstdio>
 #include <cstring>
 #include <numbers>
+#include <span>
 #include <utility>
 
 namespace pffdtd {
@@ -548,6 +551,11 @@ void scaleInput(Simulation3D& sim) {
   }
 
   sim.infac = infac;
+}
+
+auto rescaleOutput(Simulation3D const& sim) -> void {
+  auto u_out = std::span{sim.u_out.get(), static_cast<size_t>(sim.Nr * sim.Nt)};
+  std::ranges::transform(u_out, u_out.begin(), [infac = sim.infac](double x) { return x * infac; });
 }
 
 void writeOutputs(Simulation3D const& sim, std::filesystem::path const& simDir) {
