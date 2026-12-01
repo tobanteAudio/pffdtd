@@ -36,24 +36,32 @@ template<typename T>
 }
 
 template<typename T>
-auto convertTo(std::vector<double> const& in) {
-  auto out = std::vector<T>(in.size());
-  std::ranges::transform(in, out.begin(), [](auto v) { return static_cast<T>(v); });
-  return out;
+[[nodiscard]] auto convertTo(std::vector<double> const& in) -> std::vector<T> {
+  if constexpr (std::same_as<T, double>) {
+    return in;
+  } else {
+    auto out = std::vector<T>(in.size());
+    std::ranges::transform(in, out.begin(), [](double v) { return static_cast<T>(v); });
+    return out;
+  }
 }
 
 template<typename T>
-auto convertTo(std::vector<MatQuad<double>> const& in) {
-  auto out = std::vector<MatQuad<T>>(in.size());
-  std::ranges::transform(in, out.begin(), [](MatQuad<double> mq) {
-    return MatQuad<T>{
-        .b   = static_cast<T>(mq.b),
-        .bd  = static_cast<T>(mq.bd),
-        .bDh = static_cast<T>(mq.bDh),
-        .bFh = static_cast<T>(mq.bFh),
-    };
-  });
-  return out;
+[[nodiscard]] auto convertTo(std::vector<MatQuad<double>> const& in) -> std::vector<MatQuad<T>> {
+  if constexpr (std::same_as<T, double>) {
+    return in;
+  } else {
+    auto out = std::vector<MatQuad<T>>(in.size());
+    std::ranges::transform(in, out.begin(), [](MatQuad<double> const& mq) {
+      return MatQuad<T>{
+          .b   = static_cast<T>(mq.b),
+          .bd  = static_cast<T>(mq.bd),
+          .bDh = static_cast<T>(mq.bDh),
+          .bFh = static_cast<T>(mq.bFh),
+      };
+    });
+    return out;
+  }
 }
 
 template<std::integral T>
