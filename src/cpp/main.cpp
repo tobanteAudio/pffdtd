@@ -106,9 +106,28 @@ struct Arguments {
   Sim3D sim3d;
 };
 
+auto run2D(Arguments::Sim2D const& args) {
+  using namespace pffdtd;
+  Log::info("Running: {} on {} with precision {}", args.simDir, toUpper(args.engine), toString(args.precision));
+  auto const engines = getEngines2D();
+  auto const& engine = engines.at(args.engine);
+
+  auto const start  = pffdtd::getTime();
+  auto const simDir = std::filesystem::path{args.simDir};
+  auto const sim    = pffdtd::loadSimulation2D(simDir);
+  auto const out    = engine(sim, args.precision);
+
+  auto const results = pffdtd::HDF5Writer{simDir / args.out};
+  results.write("out", out);
+
+  auto const stop = pffdtd::getTime();
+  auto const sec  = pffdtd::Seconds(stop - start);
+  Log::info("Simulation time: {} s", sec.count());
+}
+
 auto run3D(Arguments::Sim3D const& args) {
   using namespace pffdtd;
-  Log::info("Running: {} on {} with precision {}", args.simDir, args.engine, toString(args.precision));
+  Log::info("Running: {} on {} with precision {}", args.simDir, toUpper(args.engine), toString(args.precision));
 
   auto const engines = getEngines3D();
   auto const& engine = engines.at(args.engine);
@@ -125,7 +144,7 @@ auto run3D(Arguments::Sim3D const& args) {
 
   auto const stop = getTime();
   auto const sec  = Seconds(stop - start);
-  Log::info("--Simulation time: {} s", sec.count());
+  Log::info("Simulation time: {} s", sec.count());
 }
 
 } // namespace
@@ -152,22 +171,7 @@ auto main(int argc, char* const* argv) -> int {
   CLI11_PARSE(app, argc, argv);
 
   if (*sim2d) {
-    using namespace pffdtd;
-    Log::info("Using {} with precision {}", toUpper(args.sim2d.engine), toString(args.sim2d.precision));
-    auto const engines = getEngines2D();
-    auto const& engine = engines.at(args.sim2d.engine);
-
-    auto const start  = pffdtd::getTime();
-    auto const simDir = std::filesystem::path{args.sim2d.simDir};
-    auto const sim    = pffdtd::loadSimulation2D(simDir);
-    auto const out    = engine(sim, args.sim2d.precision);
-
-    auto const results = pffdtd::HDF5Writer{simDir / args.sim2d.out};
-    results.write("out", out);
-
-    auto const stop = pffdtd::getTime();
-    auto const sec  = pffdtd::Seconds(stop - start);
-    Log::info("Simulation time: {} s", sec.count());
+    run2D(args.sim2d);
   }
 
   if (*sim3d) {

@@ -17,8 +17,6 @@ auto loadSimulation2D(std::filesystem::path const& dir) -> Simulation2D {
   PFFDTD_ASSERT(l2 <= 0.5);
 
   return Simulation2D{
-      .dir = dir,
-
       .Nx = sim.read<int64_t>("Nx"),
       .Ny = sim.read<int64_t>("Ny"),
       .Nt = sim.read<int64_t>("Nt"),
