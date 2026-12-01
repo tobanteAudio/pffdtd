@@ -67,6 +67,7 @@ auto run(Simulation3D const& sim) -> void {
   auto const a1  = static_cast<Real>(sim.a1);
   auto const a2  = static_cast<Real>(sim.a2);
 
+  auto const in_sigs_real   = convertTo<Real>(sim.in_sigs);
   auto const ssaf_bnl_real  = convertTo<Real>(sim.ssaf_bnl);
   auto const mat_beta_real  = convertTo<Real>(sim.mat_beta);
   auto const mat_quads_real = convertTo<Real>(sim.mat_quads);
@@ -79,7 +80,7 @@ auto run(Simulation3D const& sim) -> void {
   auto bna_ixyz_buf  = sycl::buffer{sim.bna_ixyz};
   auto in_ixyz_buf   = sycl::buffer{sim.in_ixyz};
   auto out_ixyz_buf  = sycl::buffer{sim.out_ixyz};
-  auto in_sigs_buf   = sycl::buffer{sim.in_sigs};
+  auto in_sigs_buf   = sycl::buffer{in_sigs_real};
   auto mat_beta_buf  = sycl::buffer{mat_beta_real};
   auto mat_bnl_buf   = sycl::buffer{sim.mat_bnl};
   auto mat_quads_buf = sycl::buffer{mat_quads_real};
@@ -240,9 +241,9 @@ auto run(Simulation3D const& sim) -> void {
       auto gh1       = sycl::accessor{gh1_buf, cgh, sycl::read_write};
       auto vh1       = sycl::accessor{vh1_buf, cgh, sycl::read_write};
       cgh.parallel_for<ApplyBoundaryLoss<Real>>(Nbl, [=](sycl::id<1> id) {
-        auto nb         = static_cast<int64_t>(id[0]);
-        Real _1         = 1.0;
-        Real _2         = 2.0;
+        auto const nb   = static_cast<int64_t>(id[0]);
+        auto const _1   = static_cast<Real>(1);
+        auto const _2   = static_cast<Real>(2);
         int32_t const k = mat_bnl[nb];
 
         Real lo2Kbg = lo2 * ssaf_bnl[nb] * mat_beta[k];
@@ -296,7 +297,7 @@ auto run(Simulation3D const& sim) -> void {
       cgh.parallel_for<ReadOutput<Real>>(Nr, [=](sycl::id<1> id) {
         auto const nr      = id[0];
         auto const ii      = out_ixyz[nr];
-        u_out[nr * Nt + n] = static_cast<double>(u1[ii]);
+        u_out[nr * Nt + n] = u1[ii];
       });
     });
 
