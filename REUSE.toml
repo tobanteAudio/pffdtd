@@ -28,6 +28,7 @@ path = [
     "cmake/profile/windows_sycl",
     "doc/data/*.csv",
     "models/**/*.obj",
+    "models/AnechoicChamber/model.json",
     "models/BassReflex/freecad/BassReflex.FCStd",
     "models/BassReflex/model.json",
     "models/Diffusor3D/model.json",
