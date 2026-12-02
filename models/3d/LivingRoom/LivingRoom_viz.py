@@ -34,11 +34,11 @@ sim_setup_3d(
     fcc_flag=False,
     PPW=10.5,
     fmax=800.0,
-    save_folder='../../sim_data/LivingRoom/viz',
+    save_folder='../../../sim_data/3d/LivingRoom/viz',
     compress=0,
     draw_vox=True,
     draw_backend='polyscope',
 )
 
 # then run with python and 3D visualization:
-#   pffdtd sim3d engine --sim_dir='../../sim_data/LivingRoom/viz' --plot --draw_backend='mayavi' --json_model='model.json'
+#   pffdtd sim3d engine --sim_dir='../../../sim_data/3d/LivingRoom/viz' --plot --draw_backend='mayavi' --json_model='model.json'

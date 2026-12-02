@@ -13,7 +13,7 @@ from pffdtd.sim3d.setup import Setup3D
 
 class LivingRoom(Setup3D):
     model_file = 'model.json'
-    mat_folder = '../../sim_data/LivingRoom/materials'
+    mat_folder = '../../../sim_data/3d/LivingRoom/materials'
     source_index = 2
     source_signal = 'impulse-highpass-40'
     diff_source = True
@@ -46,8 +46,8 @@ class LivingRoom(Setup3D):
     fcc = False
     ppw = 10.5
     fmax = 3200.0
-    save_folder = '../../sim_data/LivingRoom/cpu'
-    save_folder_gpu = '../../sim_data/LivingRoom/gpu'
+    save_folder = '../../../sim_data/3d/LivingRoom/cpu'
+    save_folder_gpu = '../../../sim_data/3d/LivingRoom/gpu'
     compress = 0
     draw_vox = True
     draw_backend = 'polyscope'

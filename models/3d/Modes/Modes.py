@@ -9,7 +9,7 @@ from pffdtd.sim3d.setup import Setup3D
 
 class Modes(Setup3D):
     model_file = 'model.json'
-    mat_folder = '../../sim_data/Modes/materials'
+    mat_folder = '../../../sim_data/3d/Modes/materials'
     source_index = 1
     source_signal = 'impulse'
     diff_source = True
@@ -24,8 +24,8 @@ class Modes(Setup3D):
     fcc = False
     ppw = 10.5
     fmax = 1000.0
-    save_folder = '../../sim_data/Modes/cpu'
-    save_folder_gpu = '../../sim_data/Modes/gpu'
+    save_folder = '../../../sim_data/3d/Modes/cpu'
+    save_folder_gpu = '../../../sim_data/3d/Modes/gpu'
     compress = 0
     draw_vox = False
     draw_backend = 'polyscope'

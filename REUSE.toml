@@ -10,14 +10,14 @@ SPDX-License-Identifier = "MIT"
 
 [[annotations]]
 path = [
-    "models/CTK_Church/CTK_Church_SU2017.skp",
-    "models/CTK_Church/model_export.json",
-    "models/CTK_Church/receivers.csv",
-    "models/CTK_Church/sources.csv",
-    "models/Musikverein_ConcertHall/model_export.json",
-    "models/Musikverein_ConcertHall/Musikverein_SU2017.skp",
-    "models/Musikverein_ConcertHall/receivers.csv",
-    "models/Musikverein_ConcertHall/sources.csv",
+    "models/3d/CTK_Church/CTK_Church_SU2017.skp",
+    "models/3d/CTK_Church/model_export.json",
+    "models/3d/CTK_Church/receivers.csv",
+    "models/3d/CTK_Church/sources.csv",
+    "models/3d/Musikverein_ConcertHall/model_export.json",
+    "models/3d/Musikverein_ConcertHall/Musikverein_SU2017.skp",
+    "models/3d/Musikverein_ConcertHall/receivers.csv",
+    "models/3d/Musikverein_ConcertHall/sources.csv",
 ]
 SPDX-FileCopyrightText = "2021 Brian Hamilton"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
@@ -27,18 +27,18 @@ path = [
     "cmake/profile/linux-sycl-2026.02",
     "cmake/profile/windows_sycl",
     "doc/data/*.csv",
-    "models/**/*.obj",
-    "models/AnechoicChamber/model.json",
-    "models/BassReflex/freecad/BassReflex.FCStd",
-    "models/BassReflex/model.json",
-    "models/Diffusor3D/model.json",
-    "models/FlutterEcho/model.json",
-    "models/InfiniteBaffle/model.json",
-    "models/LivingRoom/model.json",
-    "models/Localization/model.json",
-    "models/Modes/model.json",
-    "models/ProStudio/model.json",
-    "models/Studio/model.json",
+    "models/3d/**/*.obj",
+    "models/3d/AnechoicChamber/model.json",
+    "models/3d/BassReflex/freecad/BassReflex.FCStd",
+    "models/3d/BassReflex/model.json",
+    "models/3d/Diffusor3D/model.json",
+    "models/3d/FlutterEcho/model.json",
+    "models/3d/InfiniteBaffle/model.json",
+    "models/3d/LivingRoom/model.json",
+    "models/3d/Localization/model.json",
+    "models/3d/Modes/model.json",
+    "models/3d/ProStudio/model.json",
+    "models/3d/Studio/model.json",
 ]
 SPDX-FileCopyrightText = "2024 Tobias Hienzsch"
 SPDX-License-Identifier = "MIT"

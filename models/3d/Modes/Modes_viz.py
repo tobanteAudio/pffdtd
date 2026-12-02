@@ -21,7 +21,7 @@ sim_setup_3d(
     fcc_flag=False,
     PPW=10.5,
     fmax=500.0,
-    save_folder='../../sim_data/Modes/viz',  # can run python from here
+    save_folder='../../../sim_data/3d/Modes/viz',  # can run python from here
     compress=0,
     draw_vox=True,
     draw_backend='polyscope',
@@ -29,4 +29,4 @@ sim_setup_3d(
 )
 
 # then run with python and 3D visualization:
-#   pffdtd sim3d engine --sim_dir='../../sim_data/Modes/viz' --plot --draw_backend='polyscope' --json_model='model.json'
+#   pffdtd sim3d engine --sim_dir='../../../sim_data/3d/Modes/viz' --plot --draw_backend='polyscope' --json_model='model.json'

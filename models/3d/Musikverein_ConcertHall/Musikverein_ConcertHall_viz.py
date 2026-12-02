@@ -23,7 +23,7 @@ sim_setup_3d(
     fcc_flag=True,
     PPW=5.6,  # for 2% phase velocity error at fmax
     fmax=1000.0,
-    save_folder='../../sim_data/mv_fcc/viz',
+    save_folder='../../../sim_data/3d/mv_fcc/viz',
     compress=0,
     draw_vox=True,
     # will draw 'voxelization' with polyscope (in which small white spheres denote rigid boundary nodes)
@@ -31,4 +31,4 @@ sim_setup_3d(
 )
 
 # then run with python and 3D visualization:
-#   pffdtd sim3d engine --sim_dir='../../sim_data/mv_fcc/viz' --plot --draw_backend='mayavi' --json_model='model_export.json'
+#   pffdtd sim3d engine --sim_dir='../../../sim_data/3d/mv_fcc/viz' --plot --draw_backend='mayavi' --json_model='model_export.json'

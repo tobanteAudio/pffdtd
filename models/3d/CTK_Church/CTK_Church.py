@@ -14,7 +14,7 @@ class CTK_Church(Setup3D):
     """Christ the King (CTK) Church
     """
     model_file = 'model_export.json'
-    mat_folder = '../../sim_data/CTK_Church/materials'
+    mat_folder = '../../../sim_data/3d/CTK_Church/materials'
     source_index = 1
     source_signal = 'impulse'
     diff_source = True
@@ -34,8 +34,8 @@ class CTK_Church(Setup3D):
     fcc = False
     ppw = 10.5
     fmax = 800.0
-    save_folder = '../../sim_data/CTK_Church/cpu'
-    save_folder_gpu = '../../sim_data/CTK_Church/gpu'
+    save_folder = '../../../sim_data/3d/CTK_Church/cpu'
+    save_folder_gpu = '../../../sim_data/3d/CTK_Church/gpu'
     compress = 0
     draw_vox = True
     draw_backend = 'polyscope'

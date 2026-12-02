@@ -16,7 +16,7 @@ class AnechoicChamber(Setup3D):
     ppw = 5.6
     fcc = True
     model_file = 'model.json'
-    mat_folder = '../../sim_data/AnechoicChamber/materials'
+    mat_folder = '../../../sim_data/3d/AnechoicChamber/materials'
     materials = {
         'DummyTriangles': 'sabine_9512.h5',
     }
@@ -26,8 +26,8 @@ class AnechoicChamber(Setup3D):
     diff_source = True
     Tc = 20
     rh = 50
-    save_folder = '../../sim_data/AnechoicChamber/cpu'
-    save_folder_gpu = '../../sim_data/AnechoicChamber/gpu'
+    save_folder = '../../../sim_data/3d/AnechoicChamber/cpu'
+    save_folder_gpu = '../../../sim_data/3d/AnechoicChamber/gpu'
     draw_vox = False
     draw_backend = 'polyscope'
     compress = 0

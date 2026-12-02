@@ -12,7 +12,7 @@ from pffdtd.sim3d.setup import Setup3D
 
 class Musikverein_ConcertHall(Setup3D):
     model_file = 'model_export.json'
-    mat_folder = '../../sim_data/Musikverein_ConcertHall/materials'
+    mat_folder = '../../../sim_data/3d/Musikverein_ConcertHall/materials'
     source_index = 3
     source_signal = 'impulse'
     diff_source = True
@@ -29,8 +29,8 @@ class Musikverein_ConcertHall(Setup3D):
     fcc = True
     ppw = 5.6
     fmax = 1000.0
-    save_folder = '../../sim_data/Musikverein_ConcertHall/gpu'
-    save_folder_gpu = '../../sim_data/Musikverein_ConcertHall/gpu'
+    save_folder = '../../../sim_data/3d/Musikverein_ConcertHall/gpu'
+    save_folder_gpu = '../../../sim_data/3d/Musikverein_ConcertHall/gpu'
     compress = 3
     draw_vox = True
     draw_backend = 'polyscope'

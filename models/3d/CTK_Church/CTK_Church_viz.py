@@ -26,7 +26,7 @@ sim_setup_3d(
     fcc_flag=False,
     PPW=7.5,  # for 2% phase velocity error at fmax
     fmax=500.0,
-    save_folder='../../sim_data/ctk_cart/viz',  # can run python from here
+    save_folder='../../../sim_data/3d/ctk_cart/viz',  # can run python from here
     compress=0,
     draw_vox=True,
     # will draw 'voxelization' (spheres are active boundary nodes, cubes rigid boundary nodes)
@@ -34,4 +34,4 @@ sim_setup_3d(
 )
 
 # then run with python and 3D visualization:
-#   pffdtd sim3d engine --sim_dir='../../sim_data/ctk_cart/viz' --plot --draw_backend='mayavi' --json_model='model_export.json'
+#   pffdtd sim3d engine --sim_dir='../../../sim_data/3d/ctk_cart/viz' --plot --draw_backend='mayavi' --json_model='model_export.json'

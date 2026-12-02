@@ -17,7 +17,7 @@ class FlutterEcho(Setup3D):
     """
 
     model_file = 'model.json'
-    mat_folder = '../../sim_data/FlutterEcho/materials'
+    mat_folder = '../../../sim_data/3d/FlutterEcho/materials'
     source_index = 1
     source_signal = 'impulse'
     diff_source = True
@@ -32,8 +32,8 @@ class FlutterEcho(Setup3D):
     fcc = False
     ppw = 10.5
     fmax = 3000.0
-    save_folder = '../../sim_data/FlutterEcho/cpu'
-    save_folder_gpu = '../../sim_data/FlutterEcho/gpu'
+    save_folder = '../../../sim_data/3d/FlutterEcho/cpu'
+    save_folder_gpu = '../../../sim_data/3d/FlutterEcho/gpu'
     compress = 0
     draw_vox = False
     draw_backend = 'polyscope'

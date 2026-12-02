@@ -31,11 +31,11 @@ sim_setup_3d(
     fcc_flag=True,
     PPW=7.7,
     fmax=800.0,
-    save_folder='../../sim_data/ProStudio/viz',
+    save_folder='../../../sim_data/3d/ProStudio/viz',
     compress=0,
     draw_vox=True,
     draw_backend='polyscope',
 )
 
 # then run with python and 3D visualization:
-#   pffdtd sim3d engine --sim_dir='../../sim_data/ProStudio/viz' --plot --draw_backend='mayavi' --json_model='model.json'
+#   pffdtd sim3d engine --sim_dir='../../../sim_data/3d/ProStudio/viz' --plot --draw_backend='mayavi' --json_model='model.json'

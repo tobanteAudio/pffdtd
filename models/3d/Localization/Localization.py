@@ -11,7 +11,7 @@ from pffdtd.sim3d.setup import Setup3D
 
 class Localization(Setup3D):
     model_file = 'model.json'
-    mat_folder = '../../sim_data/Localization/materials'
+    mat_folder = '../../../sim_data/3d/Localization/materials'
     source_index = 1
     source_signal = 'mls-12'
     diff_source = True
@@ -26,8 +26,8 @@ class Localization(Setup3D):
     fcc = False
     ppw = 10.5
     fmax = 4000.0
-    save_folder = '../../sim_data/Localization/cpu'
-    save_folder_gpu = '../../sim_data/Localization/gpu'
+    save_folder = '../../../sim_data/3d/Localization/cpu'
+    save_folder_gpu = '../../../sim_data/3d/Localization/gpu'
     compress = 0
     draw_vox = False
     draw_backend = 'polyscope'

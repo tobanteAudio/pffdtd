@@ -9,7 +9,7 @@ from pffdtd.sim3d.setup import Setup3D
 
 class BassReflex(Setup3D):
     model_file = 'model.json'
-    mat_folder = '../../sim_data/BassReflex/materials'
+    mat_folder = '../../../sim_data/3d/BassReflex/materials'
     materials = {
         'Board': 'board.h5',
     }
@@ -22,8 +22,8 @@ class BassReflex(Setup3D):
     fcc = False
     ppw = 10.5
     fmax = 4000.0
-    save_folder = '../../sim_data/BassReflex/cpu'
-    save_folder_gpu = '../../sim_data/BassReflex/gpu'
+    save_folder = '../../../sim_data/3d/BassReflex/cpu'
+    save_folder_gpu = '../../../sim_data/3d/BassReflex/gpu'
     compress = 0
     draw_vox = True
     draw_backend = 'polyscope'

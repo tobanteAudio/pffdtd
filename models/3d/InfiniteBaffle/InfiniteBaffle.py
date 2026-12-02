@@ -16,14 +16,14 @@ class InfiniteBaffle(Setup3D):
     ppw = 10.5
     fcc = False
     model_file = 'model.json'
-    mat_folder = '../../sim_data/InfiniteBaffle/materials'
+    mat_folder = '../../../sim_data/3d/InfiniteBaffle/materials'
     duration = 0.3
     source_index = [1, 2] if MULTI_SOURCE else 1
     source_signal = 'impulse'
     Tc = 20
     rh = 50
-    save_folder = '../../sim_data/InfiniteBaffle/cpu'
-    save_folder_gpu = '../../sim_data/InfiniteBaffle/gpu'
+    save_folder = '../../../sim_data/3d/InfiniteBaffle/cpu'
+    save_folder_gpu = '../../../sim_data/3d/InfiniteBaffle/gpu'
     draw_vox = False
     draw_backend = 'polyscope'
     compress = 0

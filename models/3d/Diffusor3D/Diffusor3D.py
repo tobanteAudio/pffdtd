@@ -11,7 +11,7 @@ from pffdtd.sim3d.setup import Setup3D
 
 class Diffusor3D(Setup3D):
     model_file = 'model.json'
-    mat_folder = '../../sim_data/Diffusor3D/materials'
+    mat_folder = '../../../sim_data/3d/Diffusor3D/materials'
     source_index = 1
     source_signal = 'impulse'
     diff_source = True
@@ -21,8 +21,8 @@ class Diffusor3D(Setup3D):
     fcc = False
     ppw = 7.75
     fmax = 10000.0
-    save_folder = '../../sim_data/Diffusor3D/cpu'
-    save_folder_gpu = '../../sim_data/Diffusor3D/gpu'
+    save_folder = '../../../sim_data/3d/Diffusor3D/cpu'
+    save_folder_gpu = '../../../sim_data/3d/Diffusor3D/gpu'
     compress = 0
     draw_vox = True
     draw_backend = 'polyscope'

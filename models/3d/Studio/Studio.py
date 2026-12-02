@@ -14,7 +14,7 @@ from pffdtd.sim3d.setup import Setup3D
 
 class Studio(Setup3D):
     model_file = 'model.json'
-    mat_folder = '../../sim_data/Studio/materials'
+    mat_folder = '../../../sim_data/3d/Studio/materials'
     source_index = 1
     source_signal = 'impulse'
     diff_source = True
@@ -35,8 +35,8 @@ class Studio(Setup3D):
     fcc = False
     ppw = 10.5
     fmax = 1000.0
-    save_folder = '../../sim_data/Studio/cpu'
-    save_folder_gpu = '../../sim_data/Studio/gpu'
+    save_folder = '../../../sim_data/3d/Studio/cpu'
+    save_folder_gpu = '../../../sim_data/3d/Studio/gpu'
     draw_vox = True
     draw_backend = 'polyscope'
     compress = 0

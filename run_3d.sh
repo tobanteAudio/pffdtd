@@ -9,12 +9,12 @@ root_dir="$(cd "$(dirname "$0")" && pwd)"
 pffdtd_engine="$root_dir/build/src/cpp/pffdtd-engine"
 # pffdtd_engine="$root_dir/cmake-build-cuda/src/cpp/pffdtd-engine"
 
-sim_name="Modes"
+sim_name="InfiniteBaffle"
 sim_setup="${sim_name}.py"
-sim_dir="$root_dir/sim_data/$sim_name/gpu"
+sim_dir="$root_dir/sim_data/3d/$sim_name/gpu"
 
 model_dir="$root_dir/models/private/$sim_name"
-model_dir="$root_dir/models/$sim_name"
+model_dir="$root_dir/models/3d/$sim_name"
 materials_dir="$root_dir/materials"
 
 fmin=20
