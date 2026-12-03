@@ -28,6 +28,7 @@ def exe_path():
     scope='module',
     params=[
         pytest.param({}, id='baseline'),
+        pytest.param({'temperature': -10.0}, id='subzero'),
         pytest.param({'diff': True}, id='diff'),
         pytest.param({'ppw': 7.75}, id='ppw'),
         pytest.param({'fcc': True, 'ppw': 7.75}, id='fcc'),
@@ -44,6 +45,7 @@ def sim_config(tmp_path_factory, request):
         'fcc': False,
         'diff': True,
         'duration': 0.15,
+        'temperature': 20.0,
         **request.param,
     }
 
@@ -74,6 +76,7 @@ def sim_config(tmp_path_factory, request):
         'fcc_flag': config['fcc'],
         'fmax': config['fmax'],
         'PPW': config['ppw'],
+        'Tc': config['temperature'],
         'insig_type': 'impulse',
         'save_folder': tmp_path,
         'save_folder_gpu': None,

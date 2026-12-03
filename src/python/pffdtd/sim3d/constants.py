@@ -6,18 +6,20 @@ from pathlib import Path
 import numpy as np
 import h5py
 
+from pffdtd.absorption.speed_of_sound import speed_of_sound_reference_air
+
 
 class SimConstants:
     """Class to keep simulation constants mostly in one place, writes to HDF5
     """
 
     def __init__(self, Tc, rh, h=None, fs=None, fmax=None, PPW=None, fcc=False, verbose=True):
-        # Tc is temperature, rh is relative humidity <- this gives c (speed of sound)
+        # Temperature sets the reference sound speed. Humidity is saved for air absorption.
         assert Tc >= -20
         assert Tc <= 50
         assert rh <= 100
         assert rh >= 10
-        c = 343.2*np.sqrt(Tc/20)
+        c = np.float64(speed_of_sound_reference_air(Tc))
 
         assert (h is not None) or (fs is not None) or (
             fmax is not None and PPW is not None)
