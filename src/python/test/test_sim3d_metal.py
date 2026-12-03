@@ -1,9 +1,8 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 Tobias Hienzsch
-
 import json
 import os
-import pathlib
+from pathlib import Path
 import subprocess
 
 import h5py
@@ -75,7 +74,7 @@ def test_sim3d_metal_engine(tmp_path):
         Nprocs=1,
     )
 
-    exe = pathlib.Path(os.environ.get('PFFDTD_ENGINE_EXE')).absolute()
+    exe = Path(os.environ.get('PFFDTD_ENGINE_EXE')).absolute()
     assert exe.is_file()
 
     assert_metal_matches_cpu(exe, sim_dir)
@@ -130,7 +129,7 @@ def test_sim3d_metal_engine_with_rigid_boundaries(tmp_path):
     with h5py.File(sim_dir / 'vox_out.h5', 'r') as f:
         assert np.all(f['mat_bn'][...] == -1)
 
-    exe = pathlib.Path(os.environ.get('PFFDTD_ENGINE_EXE')).absolute()
+    exe = Path(os.environ.get('PFFDTD_ENGINE_EXE')).absolute()
     assert exe.is_file()
 
     assert_metal_matches_cpu(exe, sim_dir)

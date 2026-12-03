@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2024 Tobias Hienzsch
 import os
-import pathlib
+from pathlib import Path
 import subprocess
 
 import pytest
@@ -11,7 +11,7 @@ from pffdtd.sim3d.engine import EnginePython3D
 
 
 def run_engine(
-    sim_dir: pathlib.Path,
+    sim_dir: Path,
     engine: str,
     precision: int | None = None,
     capture_output: bool = True,
@@ -23,7 +23,7 @@ def run_engine(
     else:
         assert engine in ['cpu', 'cuda', 'metal', 'sycl']
 
-        exe = pathlib.Path(os.environ.get('PFFDTD_ENGINE_EXE')).absolute()
+        exe = Path(os.environ.get('PFFDTD_ENGINE_EXE')).absolute()
         assert exe.exists()
         assert exe.is_file()
 

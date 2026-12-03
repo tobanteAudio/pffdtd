@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2024 Tobias Hienzsch
-
-import pathlib
+from pathlib import Path
 
 import click
 import h5py
@@ -13,10 +12,10 @@ from pffdtd.sim3d.process_outputs import apply_lowcut, apply_lowpass
 
 
 def process_outputs(
-    sim_dir: pathlib.Path,
-    in_file: pathlib.Path,
+    sim_dir: Path,
+    in_file: Path,
     *,
-    resample_Fs: float | None = None,
+    resample_Fs: float = 48000.0,
     fcut_lowcut: float = 10.0,
     order_lowcut: int = 4,
     fcut_lowpass: float | None = None,
@@ -51,8 +50,8 @@ def process_outputs(
 @click.command(name='process-outputs', help='Process raw simulation output.')
 @click.option('--diff', is_flag=True)
 @click.option('--fmin', default=20.0)
-@click.option('--sim_dir', type=click.Path(exists=True, path_type=pathlib.Path))
-@click.argument('in_file', nargs=1,  type=click.Path(exists=True, path_type=pathlib.Path))
+@click.option('--sim_dir', type=click.Path(exists=True, path_type=Path))
+@click.argument('in_file', nargs=1,  type=click.Path(exists=True, path_type=Path))
 def main(fmin, diff, sim_dir, in_file) -> None:
     process_outputs(
         sim_dir,

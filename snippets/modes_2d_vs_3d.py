@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 Tobias Hienzsch
 import os
-import pathlib
+from pathlib import Path
 import subprocess
 
 from pffdtd.absorption.admittance import write_freq_ind_mat_from_Yn, convert_Sabs_to_Yn
@@ -16,7 +16,7 @@ from pffdtd.sim3d.testing import run_engine
 
 
 def main():
-    root_dir = pathlib.Path('sim_data/Modes_2D_vs_3D')
+    root_dir = Path('sim_data/Modes_2D_vs_3D')
     root_dir_2d = root_dir/'2d'
     root_dir_3d = root_dir/'3d'
     root_dir_2d.mkdir(parents=True, exist_ok=True)
@@ -126,7 +126,7 @@ def main():
         verbose=True,
     )
 
-    exe = pathlib.Path(os.environ.get('PFFDTD_ENGINE_EXE')).absolute()
+    exe = Path(os.environ.get('PFFDTD_ENGINE_EXE')).absolute()
     assert exe.exists()
     assert exe.is_file()
 

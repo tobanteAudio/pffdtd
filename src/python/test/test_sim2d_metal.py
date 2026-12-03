@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2024 Tobias Hienzsch
 import os
-import pathlib
+from pathlib import Path
 import subprocess
 
 import h5py
@@ -40,7 +40,7 @@ def test_sim2d_metal(tmp_path):
         verbose=False,
     )
 
-    exe = pathlib.Path(os.environ.get('PFFDTD_ENGINE_EXE')).absolute()
+    exe = Path(os.environ.get('PFFDTD_ENGINE_EXE')).absolute()
     assert exe.is_file()
 
     for engine in ('cpu', 'metal'):

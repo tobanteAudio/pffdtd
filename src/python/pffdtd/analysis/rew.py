@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2025 Tobias Hienzsch
-import pathlib
+from pathlib import Path
 
 import click
 from matplotlib.axes import Axes
@@ -15,7 +15,7 @@ from pffdtd.signals.pink import generate_pink_noise
 from pffdtd.signals.wavfile import wavread, wavwrite
 
 
-def read_rew_rt60_txt(path: str | pathlib.Path) -> pd.DataFrame:
+def read_rew_rt60_txt(path: str | Path) -> pd.DataFrame:
     """Reads an REW RT60 export as a pandas Dataframe"""
     df = pd.read_csv(path, sep=',', skiprows=10, nrows=24)
     for col in df.columns:
@@ -90,8 +90,8 @@ def export(impulse_path, stimulus, ref_dBC):
 @main.command(name='rt60', help='Compare 1/3 octave RT60 exports.')
 @click.argument('rt60_txt', nargs=2, type=click.Path(exists=True))
 def rt60(rt60_txt):
-    a_path = pathlib.Path(rt60_txt[0])
-    b_path = pathlib.Path(rt60_txt[1])
+    a_path = Path(rt60_txt[0])
+    b_path = Path(rt60_txt[1])
     a = read_rew_rt60_txt(a_path)
     b = read_rew_rt60_txt(b_path)
     print(a)

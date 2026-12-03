@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2024 Tobias Hienzsch
-import pathlib
+from pathlib import Path
 
 import click
 import matplotlib.pyplot as plt
@@ -64,7 +64,7 @@ def plot_musical_response(
     else:
         ax.bar(note_numbers, smoothed)
 
-    ax.set_title(f'Musical Response: {pathlib.Path(file).stem}')
+    ax.set_title(f'Musical Response: {Path(file).stem}')
     ax.set_xlabel('Note Number [MIDI]')
     ax.set_ylabel('Magnitude [dB]')
     ax.set_ylim(50, 90)

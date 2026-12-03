@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2024 Tobias Hienzsch
-
-import pathlib
+from pathlib import Path
 
 import click
 import numpy as np
@@ -165,7 +164,7 @@ def run(files: list[str], fmin: float, fmax: float, target: float | None = None)
     file_times: list[pd.DataFrame] = []
     file_names: list[str] = []
     for path in files:
-        file = pathlib.Path(path).absolute()
+        file = Path(path).absolute()
         fs, ir = wavread(file)
         rt60 = reverberation_time(ir, fs, center_freqs, filter_order=order, octave_fraction=fraction)
 

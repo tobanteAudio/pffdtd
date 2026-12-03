@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 Tobias Hienzsch
 import os
-import pathlib
+from pathlib import Path
 import subprocess
 
 from click.testing import CliRunner
@@ -19,7 +19,7 @@ def exe_path():
     env = os.environ.get('PFFDTD_ENGINE_EXE')
     if not env:
         pytest.skip('Native 2D engine not available')
-    exe = pathlib.Path(env).absolute()
+    exe = Path(env).absolute()
     assert exe.is_file()
     return exe
 

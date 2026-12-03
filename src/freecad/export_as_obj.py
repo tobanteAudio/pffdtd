@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2025 Tobias Hienzsch
-import pathlib
+from pathlib import Path
 
 import FreeCAD
 import MeshPart
@@ -9,7 +9,7 @@ import MeshPart
 def main():
     doc = FreeCAD.ActiveDocument
 
-    out_dir = pathlib.Path('/home/tobante/Developer/tobanteAudio/pffdtd/models/Atmos/obj')
+    out_dir = Path('/home/tobante/Developer/tobanteAudio/pffdtd/models/Atmos/obj')
     if not out_dir.exists():
         out_dir.mkdir(parents=True)
 

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 Tobias Hienzsch
-import pathlib
+from pathlib import Path
 
 import ezdxf
 from ezdxf import units
@@ -11,7 +11,7 @@ from pffdtd.sim2d.dxf import load_dxf_scene
 from pffdtd.sim2d.setup import sim_setup_2d
 
 
-def generate_dxf(path: pathlib.Path):
+def generate_dxf(path: Path):
     doc = ezdxf.new(setup=True)
     doc.units = units.M
     doc.layers.add('DOMAIN')
@@ -51,7 +51,7 @@ def generate_dxf(path: pathlib.Path):
 
 
 def main():
-    sim_dir = pathlib.Path('../../../sim_data/2d/DXF_Scene')
+    sim_dir = Path('../../../sim_data/2d/DXF_Scene')
     sim_dir.mkdir(parents=True, exist_ok=True)
 
     dxf_path = sim_dir/'scene.dxf'

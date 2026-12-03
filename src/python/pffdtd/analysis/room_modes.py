@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2024 Tobias Hienzsch
-
-import pathlib
+from pathlib import Path
 
 import click
 import h5py
@@ -83,7 +82,7 @@ def detect_room_modes(
     plot,
     dimensions=3,
 ):
-    directory = pathlib.Path(sim_dir)
+    directory = Path(sim_dir)
     if not filename:
         paths = collect_wav_files(directory, '*_out_normalised.wav')
     else:
@@ -119,7 +118,7 @@ def detect_room_modes(
         print(f"[{m},{n},{p}] = {freq:.2f}Hz ({note}) {kind}")
 
     for file in paths:
-        file = pathlib.Path(file)
+        file = Path(file)
         fs, buf = wavfile.read(file)
         fmin = fmin if fmin > 0 else 1
         fmax = fmax if fmax > 0 else fs/2

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2024 Tobias Hienzsch
 import json
-import pathlib
+from pathlib import Path
 
 import click
 import h5py
@@ -60,7 +60,7 @@ def tetrahedron_microphone_array(mic_positions, mic_sigs, fs, c=343.0):
 @click.argument('model_json', nargs=1, type=click.Path(exists=True))
 @click.option('--sim_dir', type=click.Path(exists=True))
 def main(model_json, sim_dir):
-    sim_dir = pathlib.Path(sim_dir)
+    sim_dir = Path(sim_dir)
     model_file = model_json
     print(model_file)
     print(sim_dir)

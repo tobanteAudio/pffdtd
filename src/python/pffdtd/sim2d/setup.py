@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2024 Tobias Hienzsch
-
-import pathlib
+from pathlib import Path
 
 import cv2
 import h5py
@@ -54,7 +53,7 @@ def sim_setup_2d(
     image=True,
     verbose=True,
 ):
-    sim_dir = pathlib.Path(sim_dir)
+    sim_dir = Path(sim_dir)
     if not sim_dir.exists():
         sim_dir.mkdir(parents=True)
 
@@ -132,7 +131,7 @@ def sim_setup_2d(
     print('--SIM-SETUP: Writing simulation to h5 files')
     constants.save(sim_dir)
 
-    with h5py.File(sim_dir / pathlib.Path('sim.h5'), 'w') as h5f:
+    with h5py.File(sim_dir / Path('sim.h5'), 'w') as h5f:
         h5f.create_dataset('video_fps', data=np.float64(fps))
         h5f.create_dataset('Nt', data=np.int64(Nt))
         h5f.create_dataset('Nx', data=np.int64(Nx))

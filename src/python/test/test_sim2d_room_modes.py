@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2024 Tobias Hienzsch
 import os
-import pathlib
+from pathlib import Path
 import subprocess
 
 import h5py
@@ -41,7 +41,7 @@ def test_sim2d_room_modes(tmp_path, room_size):
         verbose=True,
     )
 
-    exe = pathlib.Path(os.environ.get('PFFDTD_ENGINE_EXE')).absolute()
+    exe = Path(os.environ.get('PFFDTD_ENGINE_EXE')).absolute()
     assert exe.is_file()
 
     args = [str(exe), 'sim2d', '-p', '64', '-s', str(tmp_path), '-o', 'out.h5']

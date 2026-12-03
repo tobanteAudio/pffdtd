@@ -1,9 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 Tobias Hienzsch
 import json
-import pathlib
-
-import numpy as np
+from pathlib import Path
 
 from pffdtd.absorption.admittance import convert_Sabs_to_Yn, write_freq_ind_mat_from_Yn
 from pffdtd.sim3d.setup import Setup3D
@@ -36,7 +34,7 @@ class AnechoicChamber(Setup3D):
     bmin = [0, 0, 0]
 
     def generate_materials(self):
-        filename = pathlib.Path(self.mat_folder) / 'sabine_9512.h5'
+        filename = Path(self.mat_folder) / 'sabine_9512.h5'
         write_freq_ind_mat_from_Yn(convert_Sabs_to_Yn(0.9512), filename=filename)
 
     def generate_model(self, constants):
