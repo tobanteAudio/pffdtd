@@ -6,7 +6,7 @@
 ## Scope and safety
 
 - Never read, modify, enumerate, or otherwise inspect `models/private/`. Treat it as out of scope even when searching the repository or running broad formatting commands.
-- Ignore `src/mojo/` and `src/freecad/` unless a task explicitly asks for work there.
+- Ignore `src/freecad/` unless a task explicitly asks for work there.
 - Do not commit generated simulation data, build products, coverage output, caches, or virtual environments. In particular, avoid changes under `build/`, `external/`, `htmlcov/`, `sim_data/`, `.venv/`, and `__pycache__/`.
 - Preserve unrelated user changes in the working tree.
 
@@ -41,21 +41,12 @@ Follow `.github/workflows/build.yml`. The normal local CMake/Ninja build is:
 ```shell
 source .venv/bin/activate
 conan profile detect -f
-[ -d external/cmake-conan ] || \
-  git clone https://github.com/conan-io/cmake-conan.git -b develop2 external/cmake-conan
-cmake -B build -G Ninja \
-  -D CMAKE_BUILD_TYPE=Release \
-  -D CMAKE_PROJECT_TOP_LEVEL_INCLUDES=external/cmake-conan/conan_provider.cmake
+[ -d external/cmake-conan ] || git clone https://github.com/conan-io/cmake-conan.git -b develop2 external/cmake-conan
+cmake -B build -G Ninja -D CMAKE_BUILD_TYPE=Release -D CMAKE_PROJECT_TOP_LEVEL_INCLUDES=external/cmake-conan/conan_provider.cmake
 cmake --build build
 ```
 
 Reuse an existing `external/cmake-conan` checkout instead of cloning it again. The build also requires CMake, Ninja, HDF5, and OpenMP. On macOS, follow the workflow's Homebrew setup and pass its `OpenMP_ROOT` CMake option when OpenMP is not discovered automatically. Do not enable CUDA or SYCL merely to validate an unrelated change.
-
-After a successful build, the engine's small built-in C++ check can be run with:
-
-```shell
-build/src/cpp/pffdtd-engine test
-```
 
 ## Testing and validation
 
@@ -68,8 +59,7 @@ pytest src/python/test/test_geometry_math.py
 After building the engine, run the full suite from the repository root with:
 
 ```shell
-PFFDTD_ENGINE_EXE=build/src/cpp/pffdtd-engine \
-  pytest --cov=pffdtd --cov-branch --cov-report=html
+PFFDTD_ENGINE_EXE=build/src/cpp/pffdtd-engine pytest --cov=pffdtd --cov-branch --cov-report=html
 ```
 
 On Windows, point `PFFDTD_ENGINE_EXE` at `build/src/cpp/pffdtd-engine.exe`. Tests use strict markers/configuration, treat warnings as errors, and define a `slow` marker; do not weaken those settings to make a test pass. For a quick run that intentionally excludes expensive cases, use `pytest -m 'not slow'` and report that the slow tests were skipped.
