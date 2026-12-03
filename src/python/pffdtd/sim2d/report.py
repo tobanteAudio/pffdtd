@@ -5,8 +5,6 @@ from pathlib import Path
 import click
 import h5py
 import matplotlib.pyplot as plt
-import numpy as np
-from scipy import signal
 
 from pffdtd.analysis.summary import plot_impulse_response_summary
 

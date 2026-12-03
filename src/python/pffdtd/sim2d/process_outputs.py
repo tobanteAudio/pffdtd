@@ -7,7 +7,6 @@ import click
 import h5py
 import numpy as np
 from resampy import resample
-from scipy import signal
 
 from pffdtd.signals.wavfile import save_as_wav_files
 from pffdtd.sim3d.process_outputs import apply_lowcut, apply_lowpass
@@ -28,8 +27,6 @@ def process_outputs(
         fs = float(constants['fs'][...])
         if not fcut_lowpass:
             fcut_lowpass = float(constants['fmax'][...])
-
-    Ts = 1/fs
 
     with h5py.File(in_file, 'r') as h5f:
         out: np.ndarray = h5f['out'][...]

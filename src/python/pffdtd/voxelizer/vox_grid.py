@@ -81,7 +81,7 @@ class VoxGrid(VoxGridBase):
         assert np.any(Nxyz >= Nh)
         self.print(f'Nh={Nh}')
 
-        Nvox_xyz = np.int_(np.floor((Nxyz-2)/Nh))  # leaves room for shift to keep one-layer halo
+        Nvox_xyz = np.floor((Nxyz-2)/Nh).astype(np.int_)  # leaves room for shift to keep one-layer halo
         self.print(f'Nvox_xyz = {Nvox_xyz}, Nvox = {np.prod(Nvox_xyz)}')
 
         Nvox = int(np.prod(Nvox_xyz))  # keep as int so we can use in ranges
