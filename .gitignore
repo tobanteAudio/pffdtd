@@ -26,6 +26,7 @@ mmap_dat
 coverage-html
 *.profraw
 *.profdata
+/*.info
 
 # Python
 __pycache__

@@ -67,6 +67,33 @@ export DPCPP_CPU_NUM_CUS=16
 cmake -S. -B build -G Ninja -D CMAKE_BUILD_TYPE=Release -D CMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc -D PFFDTD_ENABLE_CUDA=ON -D CMAKE_PROJECT_TOP_LEVEL_INCLUDES=external/cmake-conan/conan_provider.cmake
 ```
 
+## macOS
+
+```sh
+brew install cli11 fmt hdf5 libomp
+cmake -B build -G Ninja -D CMAKE_BUILD_TYPE=Release -D OpenMP_ROOT=`brew list libomp | grep libomp.a | sed -E "s/\/lib\/.*//"`
+```
+
+### Coverage
+
+```sh
+brew install lcov
+
+cmake -B cmake-build-coverage -G Ninja -D CMAKE_BUILD_TYPE=Release -D CMAKE_CXX_FLAGS="-fno-fast-math -ffp-contract=off -fprofile-instr-generate -fcoverage-mapping" -D OpenMP_ROOT=`brew list libomp | grep libomp.a | sed -E "s/\/lib\/.*//"`
+cmake --build cmake-build-coverage
+
+export LLVM_PROFILE_FILE="coverage-%p.profraw"
+export PFFDTD_ENGINE_EXE="cmake-build-coverage/src/cpp/pffdtd-engine"
+pytest --cov=pffdtd --cov-branch --cov-report=lcov:cov-python.info
+
+xcrun llvm-profdata merge -sparse coverage-*.profraw -o coverage.profdata
+xcrun llvm-cov export "$PFFDTD_ENGINE_EXE" -instr-profile=coverage.profdata -ignore-filename-regex='(^|/)_deps/' -format=lcov > coverage.lcov
+
+lcov -o cov-merged.info -a cov-cpp.lcov -a cov-python.info
+genhtml cov-merged.info -o cmake-build-coverage/html
+open cmake-build-coverage/html/index.html
+```
+
 ## Windows
 
 ```shell
