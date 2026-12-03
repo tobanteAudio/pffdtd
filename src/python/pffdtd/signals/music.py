@@ -30,7 +30,7 @@ def note_to_midi(note: str) -> int:
     return midi
 
 
-def midi_to_freq(midi: int, ref: float = 440.0) -> float:
+def midi_to_freq(midi: np.integer, ref: float = 440.0) -> float:
     """Equal temperament: A4 (MIDI 69) = ref Hz."""
     return float(ref) * (2.0 ** ((midi - 69) / 12.0))
 
@@ -49,18 +49,18 @@ def note_frequencies(start_note: str, end_note: str, ref: float = 440.0) -> np.n
     return freqs
 
 
-def frequency_with_cents(reference_freq, cents):
+def frequency_with_cents(reference_freq: float, cents: float):
     """Return frequency shifted by `cents` relative to reference_freq."""
     return reference_freq * (2 ** (cents / 1200.0))
 
 
-def cents_deviation(reference, measured):
+def cents_deviation(reference: float, measured: float):
     return 1200 * np.log2(measured / reference)
 
 
-def hz_to_note(frequency, A4=440.0):
-    A4_position = 9
-    note_names = [
+def hz_to_note(frequency: float, A4: float = 440.0) -> str:
+    A4_position: int = 9
+    note_names: list[str] = [
         'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'
     ]
 

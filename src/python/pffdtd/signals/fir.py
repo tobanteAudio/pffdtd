@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2025 Tobias Hienzsch
 import click
 import numpy as np
+from numpy.typing import NDArray
 from matplotlib.axes import Axes
 import matplotlib.pyplot as plt
 from scipy.signal import firwin2, unit_impulse, sosfilt, windows
@@ -10,7 +11,7 @@ from pffdtd.signals.iir import dolby_atmos_target_curve, linkwitz_riley_crossove
 from pffdtd.signals.group_delay import group_delay_seconds
 
 
-def linear_phase_from_sos(sos, ntaps, window='hann') -> np.ndarray:
+def linear_phase_from_sos(sos: NDArray[np.floating], ntaps: int, window: str = 'hann') -> NDArray[np.float64]:
     assert ntaps % 2 != 0
 
     taps = np.zeros(ntaps)
@@ -29,7 +30,7 @@ def linear_phase_from_sos(sos, ntaps, window='hann') -> np.ndarray:
 @click.command(name='fir', help='FIR filters.')
 @click.option('--fs', default=48000.0, type=float)
 @click.option('--ntaps', default=1001, type=int)
-def main(fs, ntaps) -> None:
+def main(fs: float, ntaps: int) -> None:
     group_delay = ntaps//2
     group_delay_ms = 1000/fs*group_delay
     resolution = fs/ntaps

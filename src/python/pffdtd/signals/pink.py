@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2025 Tobias Hienzsch
+from pathlib import Path
 
 import click
 import numpy as np
+from numpy.typing import NDArray
 from scipy.signal import butter, sosfilt, welch
 
 from pffdtd.signals.level import crest_factor, normalize_to_RMS_dBFS
@@ -18,7 +20,7 @@ def generate_pink_noise(
     highcut: float = 20000.0,
     order: int = 8,
     rng: np.random.Generator | None = None
-):
+) -> NDArray[np.floating]:
     if not rng:
         rng = np.random.default_rng()
 
@@ -37,12 +39,10 @@ def generate_pink_noise(
     x = sosfilt(sos, x)
 
     # Normalize
-    x = normalize_to_RMS_dBFS(x, rms_dB)
-
-    return x
+    return normalize_to_RMS_dBFS(x, rms_dB)
 
 
-def pink_noise_slope(x, fs):
+def pink_noise_slope(x: NDArray[np.floating], fs: float) -> NDArray[np.float64]:
     # Estimate PSD
     f, Pxx = welch(x, fs, nperseg=4096)
 
@@ -55,10 +55,10 @@ def pink_noise_slope(x, fs):
 
 
 @click.command(name='pink', help='Generate pink noise')
-@click.argument('output', nargs=-1, type=click.Path())
+@click.argument('output', nargs=-1, type=click.Path(path_type=Path))
 @click.option('--duration', default=10.0, type=float)
 @click.option('--fs', default=48000, type=int)
-def main(output, duration, fs):
+def main(output: tuple[Path, ...], duration: float, fs: int) -> None:
     x = generate_pink_noise(duration, fs)
     peak = np.max(np.abs(x))
     rms = np.sqrt(np.mean(x**2))

@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2025 Tobias Hienzsch
-
 import click
 import numpy as np
+from numpy.typing import NDArray
 from scipy import signal
 from tqdm import tqdm
 
 
-def octave_bandpass(center: float, fs: float, fraction: float = 3, order: int = 2) -> np.ndarray:
+def octave_bandpass(center: float, fs: float, fraction: float = 3, order: int = 2) -> NDArray[np.float64]:
     """One-third octave by default.
     """
     factor = 2 ** (1/(fraction*2))
@@ -16,7 +16,7 @@ def octave_bandpass(center: float, fs: float, fraction: float = 3, order: int = 
     return signal.butter(order, [low, high], btype='band', fs=fs, output='sos')
 
 
-def octave_smoothing(magnitudes, fs, nfft, fraction=3, method='fast'):
+def octave_smoothing(magnitudes: NDArray[np.floating], fs: float, nfft: int, fraction: int = 3, method: str = 'fast'):
     """
     Apply fractional octave smoothing to FFT magnitudes.
 
@@ -74,7 +74,7 @@ def octave_smoothing(magnitudes, fs, nfft, fraction=3, method='fast'):
     return smoothed
 
 
-def center_frequencies(divisions=12, f_ref=1000, oct_down=6, oct_up=5):
+def center_frequencies(divisions: int = 12, f_ref: float = 1000.0, oct_down: int = 6, oct_up: int = 5) -> NDArray[np.floating]:
     """Returns the center frequencies with `divisions` bands per octave.
     """
     exp = np.arange(-oct_down, oct_up, step=1.0/divisions)
@@ -83,7 +83,7 @@ def center_frequencies(divisions=12, f_ref=1000, oct_down=6, oct_up=5):
 
 
 @click.command(name='octave', help='Octave utilities.')
-def main():
+def main() -> None:
     freqs = center_frequencies(12, f_ref=440, oct_up=6)
     freqs = freqs[(freqs >= 20.0) & (freqs <= 20_000.0)]
     print(f"total bands: {len(freqs)}")

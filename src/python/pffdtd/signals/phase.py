@@ -3,13 +3,14 @@
 
 import click
 import numpy as np
+from numpy.typing import NDArray
 import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
 from matplotlib.ticker import ScalarFormatter
 from scipy.signal import find_peaks
 
 
-def minimum_phase_reconstruction(M_half: np.ndarray) -> np.ndarray:
+def minimum_phase_reconstruction(M_half: NDArray[np.floating]) -> NDArray[np.floating]:
     """
     Reconstructs a minimum phase impulse response with a magnitude
     response matching M
@@ -56,7 +57,7 @@ def main() -> None:
     c = 343.0
     frequencies = np.linspace(20, 2_000, 10000)
 
-    def _reflect(delta_m, gain):
+    def _reflect(delta_m: float, gain: float) -> NDArray[np.floating]:
         tau = delta_m/c
         return gain * np.exp(-1j * 2 * np.pi * frequencies * tau)
 

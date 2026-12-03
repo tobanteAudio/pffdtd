@@ -1,21 +1,21 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2025 Tobias Hienzsch
-
 import numpy as np
+from numpy.typing import NDArray
 
 
-def crest_factor(x):
+def crest_factor(x: NDArray[np.floating]) -> np.floating:
     peak = np.max(np.abs(x))
     rms = np.sqrt(np.mean(x**2))
     return peak/rms
 
 
 def normalize_to_RMS_dBFS(
-    x: np.ndarray,
+    x: NDArray[np.floating],
     target_dBFS: float,
     *,
-    x_ref: np.ndarray | None = None,
-) -> np.ndarray:
+    x_ref: NDArray[np.floating] | None = None,
+) -> NDArray[np.floating]:
     if x_ref is None:
         rms = np.sqrt(np.mean(x**2))
     else:

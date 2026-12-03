@@ -1,21 +1,29 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2025 Tobias Hienzsch
+from pathlib import Path
 
 import click
 import numpy as np
+from numpy.typing import NDArray
 
 from pffdtd.signals.pink import crest_factor, normalize_to_RMS_dBFS
 from pffdtd.signals.wavfile import wavwrite
 
 
-def generate_sine_wave(frequency, duration, fs, dB_rms=-20.0):
+def generate_sine_wave(frequency: float, duration: float, fs: float, dB_rms: float = -20.0) -> NDArray[np.floating]:
     n = int(fs*duration)
     t = np.linspace(0, duration, n, endpoint=False)
     x = np.sin(2 * np.pi * frequency * t)
     return normalize_to_RMS_dBFS(x, dB_rms)
 
 
-def generate_exponential_sine_sweep(T, f1, f2, fs, fade_ms=50) -> tuple[np.ndarray, np.ndarray]:
+def generate_exponential_sine_sweep(
+    T: float,
+    f1: float,
+    f2: float,
+    fs: float,
+    fade_ms: float = 50.0,
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     """Generate Farina-style exponential (logarithmic) sine sweep and its inverse.
 
     - https://www.melaudia.net/zdoc/sweepSine.PDF
@@ -56,12 +64,12 @@ def generate_exponential_sine_sweep(T, f1, f2, fs, fade_ms=50) -> tuple[np.ndarr
 
 
 @click.command(name='sine', help='Generate sine wave.')
-@click.argument('output', nargs=-1, type=click.Path())
+@click.argument('output', nargs=-1, type=click.Path(path_type=float))
 @click.option('--duration', default=10.0, type=float)
 @click.option('--frequency', default=440.0, type=float)
 @click.option('--fs', default=48000, type=int)
 @click.option('--rms_dbFS', 'rms_dbFS', default=-20.0, type=float)
-def main(output, duration, frequency, fs, rms_dbFS):
+def main(output: tuple[Path, ...], duration: float, frequency: float, fs: int, rms_dbFS: float) -> None:
     x = generate_sine_wave(frequency, duration, fs, rms_dbFS)
     peak = np.max(np.abs(x))
     rms = np.sqrt(np.mean(x**2))

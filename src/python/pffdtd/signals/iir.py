@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2025 Tobias Hienzsch
-
 import numpy as np
+from numpy.typing import NDArray
 from scipy import signal
 
 
-def butterworth_Qs(order: int) -> np.ndarray:
+def butterworth_Qs(order: int) -> NDArray[np.float64]:
     """
     Calculate the Q factors for each second-order section (SOS) of a Butterworth filter
     of an even order.
@@ -44,7 +44,7 @@ def butterworth_Qs(order: int) -> np.ndarray:
     return np.array(qs)
 
 
-def low_pass(fc, Q, fs) -> np.ndarray:
+def low_pass(fc: float, Q: float, fs: float) -> NDArray[np.float64]:
     omega0 = 2 * np.pi * fc / fs
     d = 1 / Q
     cos0 = np.cos(omega0)
@@ -63,7 +63,7 @@ def low_pass(fc, Q, fs) -> np.ndarray:
     return signal.tf2sos(np.array([b0, b1, b2]), np.array([a0, a1, a2]))
 
 
-def peak_filter(fc, gain, Q, fs) -> np.ndarray:
+def peak_filter(fc: float, gain: float, Q: float, fs: float) -> NDArray[np.float64]:
     assert fs > 0
     assert fc > 0
     assert fc <= fs * 0.5
@@ -86,7 +86,7 @@ def peak_filter(fc, gain, Q, fs) -> np.ndarray:
     return signal.tf2sos(b, a)
 
 
-def linkwitz_riley_crossover(fc, fs, order=4) -> tuple[np.ndarray, np.ndarray]:
+def linkwitz_riley_crossover(fc: float, fs: float, order: int = 4) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     assert order >= 2
     assert order % 2 == 0
     low = signal.butter(order//2, Wn=fc, fs=fs, btype='low', output='sos')
@@ -94,7 +94,7 @@ def linkwitz_riley_crossover(fc, fs, order=4) -> tuple[np.ndarray, np.ndarray]:
     return np.concatenate([low, low]), np.concatenate([high, high])
 
 
-def dolby_atmos_target_curve(fs):
+def dolby_atmos_target_curve(fs: float) -> NDArray[np.float64]:
     """Returns an SOS filter matching the Dolby Atmos Target Curve with a maximum error of +/-0.5dB
 
     - https://gracedesign.com/support/manuals/m908_Atmos_Target_Curve_EQ.pdf

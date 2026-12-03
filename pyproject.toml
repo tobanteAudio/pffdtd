@@ -52,7 +52,7 @@ Issues = "https://github.com/tobanteAudio/pffdtd/issues"
 dev = ["autopep8", "conan", "mypy", "pre-commit", "pylint"]
 gui = ["PySide6"]
 test = ["pytest", "pytest-cov"]
-types = ["pandas-stubs", "scipy-stubs", "types-psutil"]
+types = ["h5py-stubs", "pandas-stubs", "scipy-stubs", "types-psutil"]
 visualize = ["polyscope"]
 
 # mayavi/vtk fails to build on Windows. Mostly not needed anyway. Use polyscope instead.

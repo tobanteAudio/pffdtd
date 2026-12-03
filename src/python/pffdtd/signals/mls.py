@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2025 Tobias Hienzsch
-
 import click
 import matplotlib.pyplot as plt
 import numpy as np
+from numpy.typing import NDArray
 from scipy.signal import max_len_seq
 
 from pffdtd.signals.wavfile import wavwrite
 
 
-def generate_max_len_seq(nbits) -> np.ndarray:
-    binary: np.ndarray = max_len_seq(nbits)[0]
+def generate_max_len_seq(nbits: int) -> NDArray[np.float64]:
+    binary = max_len_seq(nbits)[0]
     return binary.astype(np.float64)
 
 
@@ -19,7 +19,7 @@ def generate_max_len_seq(nbits) -> np.ndarray:
 @click.option('--nbits', default=16, type=int)
 @click.option('--fs', default=48000, type=int)
 @click.option('--plot', is_flag=True)
-def main(output, nbits, fs, plot):
+def main(output: str, nbits: int, fs: int, plot: bool):
     mls_seq = generate_max_len_seq(nbits)
     wavwrite(output, fs, mls_seq)
 

@@ -22,13 +22,11 @@ def deconvolve(y: np.ndarray, s: np.ndarray) -> np.ndarray:
     return np.squeeze(np.fft.irfft(H, n=n))
 
 
-def deconvolve_sim_outputs(sim_dir: Path, *, plot=True):
-    sim_dir = Path(sim_dir)
-
-    with h5py.File(sim_dir / 'signals.h5', 'r') as f:
+def deconvolve_sim_outputs(sim_dir: str, *, plot: bool = True):
+    with h5py.File(Path(sim_dir) / 'signals.h5', 'r') as f:
         stimulus = f['in_sig'][()]
 
-    with h5py.File(sim_dir / 'sim_outs_processed.h5', 'r') as f:
+    with h5py.File(Path(sim_dir) / 'sim_outs_processed.h5', 'r') as f:
         u_out = f['r_out_f'][()]
         fs = f['Fs_f'][()]
 
@@ -73,10 +71,10 @@ def deconvolve_sim_outputs(sim_dir: Path, *, plot=True):
 
 
 @click.command(name='convolution', help='Convolution & deconvolution.')
-@click.argument('impulse_path', nargs=-1, type=click.Path(exists=True))
+@click.argument('impulse_path', type=click.Path(exists=True))
 @click.option('--sim_dir', type=click.Path(exists=True))
 @click.option('--stimulus', type=click.Path(exists=True))
-def main(impulse_path, sim_dir, stimulus) -> None:
+def main(impulse_path: str, sim_dir: str, stimulus: str) -> None:
     if sim_dir:
         deconvolve_sim_outputs(sim_dir=sim_dir, plot=True)
         return
