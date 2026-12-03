@@ -152,7 +152,7 @@ auto run(Simulation3D const& sim) -> void {
 
     // Air update
     queue.submit([&](sycl::handler& cgh) {
-      auto u0      = sycl::accessor{u0_buf, cgh, sycl::write_only};
+      auto u0      = sycl::accessor{u0_buf, cgh, sycl::read_write};
       auto u1      = sycl::accessor{u1_buf, cgh, sycl::read_only};
       auto bn_mask = sycl::accessor{bn_mask_buf, cgh, sycl::read_only};
       cgh.parallel_for<AirUpdateCart<Real>>(sycl::range<3>(Nx - 2, Ny - 2, Nz - 2), [=](sycl::id<3> id) {
@@ -192,7 +192,7 @@ auto run(Simulation3D const& sim) -> void {
 
     // Rigid update
     auto boundaryStartEvent = queue.submit([&](sycl::handler& cgh) {
-      auto u0      = sycl::accessor{u0_buf, cgh, sycl::write_only};
+      auto u0      = sycl::accessor{u0_buf, cgh, sycl::read_write};
       auto u1      = sycl::accessor{u1_buf, cgh, sycl::read_only};
       auto bn_ixyz = sycl::accessor{bn_ixyz_buf, cgh, sycl::read_only};
       auto adj_bn  = sycl::accessor{adj_bn_buf, cgh, sycl::read_only};

@@ -150,7 +150,7 @@ auto run(Simulation2D const& sim) {
     });
 
     auto const boundaryEndEvent = queue.submit([&](sycl::handler& cgh) {
-      auto u0     = sycl::accessor{u0_buf, cgh, sycl::write_only};
+      auto u0     = sycl::accessor{u0_buf, cgh, sycl::read_write};
       auto u2     = sycl::accessor{u2_buf, cgh, sycl::read_only};
       auto bn_ixy = sycl::accessor{bn_ixy_buf, cgh, sycl::read_only};
       auto adj_bn = sycl::accessor{adj_bn_buf, cgh, sycl::read_only};
