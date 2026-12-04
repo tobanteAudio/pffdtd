@@ -48,10 +48,7 @@ template<typename Real>
 auto run(Simulation3D const& sim) -> void {
   PFFDTD_ASSERT(sim.grid == Grid::CART);
 
-  // USM pointers do not establish dependencies between kernels.
-  auto queue = sycl::queue{
-      sycl::property_list{sycl::property::queue::in_order{}, sycl::property::queue::enable_profiling{}}
-  };
+  auto queue  = makeSyclQueue(sim.precision);
   auto device = queue.get_device();
   summary(device);
 

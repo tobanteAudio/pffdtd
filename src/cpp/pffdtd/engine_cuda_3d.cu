@@ -4,6 +4,7 @@
 #include "engine_cuda_3d.hpp"
 
 #include "pffdtd/assert.hpp"
+#include "pffdtd/backend_availability.hpp"
 #include "pffdtd/progress.hpp"
 #include "pffdtd/time.hpp"
 #include "pffdtd/utility.hpp"
@@ -1430,6 +1431,28 @@ auto run(Simulation3D const& sim) -> void { // NOLINT(readability-function-cogni
 }
 
 } // namespace
+
+auto cudaAvailable(Precision precision) -> bool {
+  int count = 0;
+  if (cudaGetDeviceCount(&count) != cudaSuccess) {
+    return false;
+  }
+
+  for (int device = 0; device < count; ++device) {
+    cudaDeviceProp properties{};
+    if (cudaGetDeviceProperties(&properties, device) != cudaSuccess
+        || properties.computeMode == cudaComputeModeProhibited) {
+      continue;
+    }
+
+    // Native double precision was introduced with compute capability 1.3.
+    if (precision == Precision::Float || properties.major > 1 || (properties.major == 1 && properties.minor >= 3)) {
+      return true;
+    }
+  }
+
+  return false;
+}
 
 auto EngineCUDA3D::operator()(Simulation3D const& sim) const -> void {
   switch (sim.precision) {

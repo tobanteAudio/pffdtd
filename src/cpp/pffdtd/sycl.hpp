@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "pffdtd/precision.hpp"
 #include "pffdtd/time.hpp"
 
 #if not defined(PFFDTD_HAS_SYCL)
@@ -17,6 +18,8 @@
 #include <vector>
 
 namespace pffdtd {
+
+[[nodiscard]] auto makeSyclQueue(Precision precision) -> sycl::queue;
 
 struct SyclDeviceMemory {
   explicit SyclDeviceMemory(sycl::queue& queue) : queue_{queue} { }

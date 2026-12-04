@@ -68,7 +68,7 @@ auto scaleInput(std::vector<double> const& buf) {
 }
 
 template<typename Real>
-auto run(Simulation2D const& sim) {
+auto run(Simulation2D const& sim, Precision precision) {
   summary(sim);
 
   auto const Nx          = sim.Nx;
@@ -81,10 +81,7 @@ auto run(Simulation2D const& sim) {
   auto const l2          = static_cast<Real>(sim.l2);
   auto const loss_factor = static_cast<Real>(sim.loss_factor);
 
-  // USM pointers do not establish dependencies between kernels.
-  auto queue = sycl::queue{
-      sycl::property_list{sycl::property::queue::in_order{}, sycl::property::queue::enable_profiling{}}
-  };
+  auto queue  = makeSyclQueue(precision);
   auto device = queue.get_device();
   summary(device);
 
@@ -237,8 +234,8 @@ auto run(Simulation2D const& sim) {
 auto EngineSYCL2D::operator()(Simulation2D const& sim, Precision precision) const
     -> stdex::mdarray<double, stdex::dextents<size_t, 2>> {
   switch (precision) {
-    case Precision::Float: return run<float>(sim);
-    case Precision::Double: return run<double>(sim);
+    case Precision::Float: return run<float>(sim, precision);
+    case Precision::Double: return run<double>(sim, precision);
     default: raisef<std::invalid_argument>("invalid precision {}", static_cast<int>(precision));
   }
 }
