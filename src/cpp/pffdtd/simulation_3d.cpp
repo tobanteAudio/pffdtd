@@ -524,6 +524,7 @@ void scaleInput(Simulation3D& sim) {
       max_in = std::max(max_in, fabs(in_sigs[ns * Nt + n]));
     }
   }
+  PFFDTD_ASSERT(max_in > 0.0);
 
   auto const [min_exp, max_exp] = std::pair<double, double>{getMinMaxExponent(sim.precision)};
 
