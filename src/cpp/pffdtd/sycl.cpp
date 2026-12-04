@@ -7,6 +7,16 @@
 
 namespace pffdtd {
 
+SyclDeviceMemory::~SyclDeviceMemory() {
+  // A submission may fail while earlier commands still use the allocations.
+  queue_.wait();
+  for (auto* ptr : allocations_) {
+    if (ptr != nullptr) {
+      sycl::free(ptr, queue_);
+    }
+  }
+}
+
 auto elapsedTime(sycl::event const& startEvent, sycl::event const& endEvent) -> std::chrono::nanoseconds {
   auto const start = startEvent.get_profiling_info<sycl::info::event_profiling::command_start>();
   auto const end   = endEvent.get_profiling_info<sycl::info::event_profiling::command_end>();
