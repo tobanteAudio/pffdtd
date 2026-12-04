@@ -1439,9 +1439,10 @@ auto cudaAvailable(Precision precision) -> bool {
   }
 
   for (int device = 0; device < count; ++device) {
+    int computeMode = 0;
     cudaDeviceProp properties{};
-    if (cudaGetDeviceProperties(&properties, device) != cudaSuccess
-        || properties.computeMode == cudaComputeModeProhibited) {
+    if (cudaDeviceGetAttribute(&computeMode, cudaDevAttrComputeMode, device) != cudaSuccess
+        || computeMode == cudaComputeModeProhibited || cudaGetDeviceProperties(&properties, device) != cudaSuccess) {
       continue;
     }
 
