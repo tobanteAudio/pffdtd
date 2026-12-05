@@ -49,7 +49,7 @@ auto run(Simulation2D const& sim) {
 
     auto const elapsedAirSample = timeit([&] {
 // Air Update
-#pragma omp parallel for
+#pragma omp parallel for schedule(static)
       for (int64_t x = 1; x < Nx - 1; ++x) {
         for (int64_t y = 1; y < Ny - 1; ++y) {
           auto const idx       = x * Ny + y;
@@ -69,7 +69,7 @@ auto run(Simulation2D const& sim) {
 
     auto const elapsedBoundarySample = timeit([&] {
 // Boundary Rigid
-#pragma omp parallel for
+#pragma omp parallel for schedule(static)
       for (int64_t i = 0; i < Nb; ++i) {
         auto const ib = sim.bn_ixy[i];
         auto const K  = static_cast<Real>(sim.adj_bn[i]);
@@ -87,7 +87,7 @@ auto run(Simulation2D const& sim) {
       }
 
 // Boundary Loss
-#pragma omp parallel for
+#pragma omp parallel for schedule(static)
       for (int64_t i = 0; i < Nb; ++i) {
         auto const ib = sim.bn_ixy[i];
         auto const K  = sim.adj_bn[i];
