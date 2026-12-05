@@ -11,8 +11,12 @@
 #include "pffdtd/time.hpp"
 #include "pffdtd/utility.hpp"
 
-#include <concepts>
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <memory>
 #include <utility>
+#include <vector>
 
 namespace pffdtd {
 
@@ -33,6 +37,10 @@ struct CopyOutput;
 
 template<typename Real>
 auto scaleInput(std::vector<double> const& buf) {
+  if (buf.empty()) {
+    return std::pair{std::vector<Real>{}, 1.0};
+  }
+
   static constexpr auto min_exp = static_cast<double>(std::numeric_limits<Real>::min_exponent);
   static constexpr auto max_exp = static_cast<double>(std::numeric_limits<Real>::max_exponent);
   Log::info("min_exp = {}, min_exp = {}", min_exp, max_exp);
@@ -54,13 +62,13 @@ auto scaleInput(std::vector<double> const& buf) {
       infac
   );
 
-  auto buf_out = buf;
-  std::ranges::transform(buf_out, buf_out.begin(), [=](auto v) { return v * inv_infac; });
+  auto buf_out = std::vector<Real>(buf.size());
+  std::ranges::transform(buf, buf_out.begin(), [inv_infac](double v) { return static_cast<Real>(v * inv_infac); });
   return std::pair{buf_out, infac};
 }
 
 template<typename Real>
-auto run(Simulation2D const& sim) {
+auto run(Simulation2D const& sim, Precision precision) {
   summary(sim);
 
   auto const Nx          = sim.Nx;
@@ -73,23 +81,30 @@ auto run(Simulation2D const& sim) {
   auto const l2          = static_cast<Real>(sim.l2);
   auto const loss_factor = static_cast<Real>(sim.loss_factor);
 
-  auto queue  = sycl::queue{sycl::property::queue::enable_profiling{}};
+  auto queue  = makeSyclQueue(precision);
   auto device = queue.get_device();
   summary(device);
 
   auto const [in_sigs_scaled, infac] = scaleInput<Real>(sim.in_sigs);
 
-  auto u0_buf  = sycl::buffer<Real, 1>(sycl::range<1>(Npts));
-  auto u1_buf  = sycl::buffer<Real, 1>(sycl::range<1>(Npts));
-  auto u2_buf  = sycl::buffer<Real, 1>(sycl::range<1>(Npts));
-  auto out_buf = sycl::buffer<Real, 2>(sycl::range<2>(Nr, Nt));
+  auto const outputCount = Nr * static_cast<size_t>(Nt);
+  // The host destination must outlive the queue drain in SyclDeviceMemory.
+  std::unique_ptr<Real[]> hostOutput;
+  auto memory = SyclDeviceMemory{queue};
 
-  auto in_mask_buf = sycl::buffer{sim.in_mask};
-  auto bn_ixy_buf  = sycl::buffer{sim.bn_ixy};
-  auto adj_bn_buf  = sycl::buffer{sim.adj_bn};
-  auto in_sigs_buf = sycl::buffer{in_sigs_scaled};
-  auto in_ixy_buf  = sycl::buffer{sim.in_ixy};
-  auto out_ixy_buf = sycl::buffer{sim.out_ixy};
+  auto* u0        = memory.allocateZeroed<Real>(Npts);
+  auto* u1        = memory.allocateZeroed<Real>(Npts);
+  auto* u2        = memory.allocateZeroed<Real>(Npts);
+  auto* const out = memory.allocate<Real>(outputCount);
+
+  auto const* in_mask = memory.upload(sim.in_mask);
+  auto const* bn_ixy  = memory.upload(sim.bn_ixy);
+  auto const* adj_bn  = memory.upload(sim.adj_bn);
+  auto const* in_sigs = memory.upload(in_sigs_scaled);
+  auto const* in_ixy  = memory.upload(sim.in_ixy);
+  auto const* out_ixy = memory.upload(sim.out_ixy);
+
+  queue.wait_and_throw();
 
   auto elapsedAir      = std::chrono::nanoseconds{0};
   auto elapsedBoundary = std::chrono::nanoseconds{0};
@@ -98,43 +113,32 @@ auto run(Simulation2D const& sim) {
   for (int64_t n{0}; n < Nt; ++n) {
     auto const sampleStart = getTime();
 
-    auto const airEvent = queue.submit([&](sycl::handler& cgh) {
-      auto u0      = sycl::accessor{u0_buf, cgh, sycl::write_only};
-      auto u1      = sycl::accessor{u1_buf, cgh, sycl::read_only};
-      auto u2      = sycl::accessor{u2_buf, cgh, sycl::read_only};
-      auto in_mask = sycl::accessor{in_mask_buf, cgh, sycl::read_only};
+    auto const airEvent = queue.parallel_for<AirUpdate<Real>>(sycl::range<2>(Nx - 2, Ny - 2), [=](sycl::id<2> id) {
+      auto const x   = static_cast<int64_t>(id[0] + 1);
+      auto const y   = static_cast<int64_t>(id[1] + 1);
+      auto const idx = to_ixy(x, y, 0, Ny);
 
-      cgh.parallel_for<AirUpdate<Real>>(sycl::range<2>(Nx - 2, Ny - 2), [=](sycl::id<2> id) {
-        auto const x   = static_cast<int64_t>(id[0] + 1);
-        auto const y   = static_cast<int64_t>(id[1] + 1);
-        auto const idx = to_ixy(x, y, 0, Ny);
+      if (in_mask[idx] == 0) {
+        return;
+      }
 
-        if (in_mask[idx] == 0) {
-          return;
-        }
+      auto const left      = u1[idx - 1];
+      auto const right     = u1[idx + 1];
+      auto const bottom    = u1[idx - Ny];
+      auto const top       = u1[idx + Ny];
+      auto const last      = u2[idx];
+      auto const current   = u1[idx];
+      auto const neighbors = left + right + bottom + top;
 
-        auto const left      = u1[idx - 1];
-        auto const right     = u1[idx + 1];
-        auto const bottom    = u1[idx - Ny];
-        auto const top       = u1[idx + Ny];
-        auto const last      = u2[idx];
-        auto const current   = u1[idx];
-        auto const neighbors = left + right + bottom + top;
-
-        u0[idx] = (Real(2) - Real(4) * l2) * current + l2 * neighbors - last;
-      });
+      u0[idx] = (Real(2) - Real(4) * l2) * current + l2 * neighbors - last;
     });
 
-    auto const boundaryStartEvent = queue.submit([&](sycl::handler& cgh) {
-      auto u0     = sycl::accessor{u0_buf, cgh, sycl::write_only};
-      auto u1     = sycl::accessor{u1_buf, cgh, sycl::read_only};
-      auto u2     = sycl::accessor{u2_buf, cgh, sycl::read_only};
-      auto bn_ixy = sycl::accessor{bn_ixy_buf, cgh, sycl::read_only};
-      auto adj_bn = sycl::accessor{adj_bn_buf, cgh, sycl::read_only};
-
-      cgh.parallel_for<BoundaryRigid<Real>>(Nb, [=](sycl::id<1> id) {
-        auto const ib = bn_ixy[id];
-        auto const K  = static_cast<Real>(adj_bn[id]);
+    sycl::event boundaryStartEvent;
+    sycl::event boundaryEndEvent;
+    if (Nb != 0) {
+      boundaryStartEvent = queue.parallel_for<BoundaryRigid<Real>>(sycl::range<1>(Nb), [=](sycl::id<1> id) {
+        auto const ib = bn_ixy[id[0]];
+        auto const K  = static_cast<Real>(adj_bn[id[0]]);
 
         auto const last1 = u1[ib];
         auto const last2 = u2[ib];
@@ -147,53 +151,38 @@ auto run(Simulation2D const& sim) {
 
         u0[ib] = (Real(2) - l2 * K) * last1 + l2 * neighbors - last2;
       });
-    });
 
-    auto const boundaryEndEvent = queue.submit([&](sycl::handler& cgh) {
-      auto u0     = sycl::accessor{u0_buf, cgh, sycl::read_write};
-      auto u2     = sycl::accessor{u2_buf, cgh, sycl::read_only};
-      auto bn_ixy = sycl::accessor{bn_ixy_buf, cgh, sycl::read_only};
-      auto adj_bn = sycl::accessor{adj_bn_buf, cgh, sycl::read_only};
-
-      cgh.parallel_for<BoundaryLoss<Real>>(Nb, [=](sycl::id<1> id) {
-        auto const ib      = bn_ixy[id];
-        auto const K       = adj_bn[id];
+      boundaryEndEvent = queue.parallel_for<BoundaryLoss<Real>>(sycl::range<1>(Nb), [=](sycl::id<1> id) {
+        auto const ib      = bn_ixy[id[0]];
+        auto const K       = adj_bn[id[0]];
         auto const current = u0[ib];
         auto const prev    = u2[ib];
         auto const K4      = static_cast<Real>(4 - K);
 
         u0[ib] = (current + loss_factor * K4 * prev) / (Real(1) + loss_factor * K4);
       });
-    });
+    }
 
-    queue.submit([&](sycl::handler& cgh) {
-      auto u0      = sycl::accessor{u0_buf, cgh, sycl::read_write};
-      auto in_ixy  = sycl::accessor{in_ixy_buf, cgh, sycl::read_only};
-      auto in_sigs = sycl::accessor{in_sigs_buf, cgh, sycl::read_only};
-
-      cgh.parallel_for<CopyInput<Real>>(Ns, [=](sycl::id<1> id) {
+    if (Ns != 0) {
+      queue.parallel_for<CopyInput<Real>>(sycl::range<1>(Ns), [=](sycl::id<1> id) {
         auto src_ixy = to_ixy(id[0], n, Ns, Nt);
         u0[in_ixy[id[0]]] += static_cast<Real>(in_sigs[src_ixy]);
       });
-    });
+    }
 
-    queue.submit([&](sycl::handler& cgh) {
-      auto u0      = sycl::accessor{u0_buf, cgh, sycl::read_only};
-      auto out     = sycl::accessor{out_buf, cgh, sycl::write_only};
-      auto out_ixy = sycl::accessor{out_ixy_buf, cgh, sycl::read_only};
-
-      cgh.parallel_for<CopyOutput<Real>>(Nr, [=](sycl::id<1> id) {
-        auto const r = id[0];
-        out[r][n]    = u0[out_ixy[r]];
+    if (Nr != 0) {
+      queue.parallel_for<CopyOutput<Real>>(sycl::range<1>(Nr), [=](sycl::id<1> id) {
+        auto const r    = id[0];
+        out[r * Nt + n] = u0[out_ixy[r]];
       });
-    });
+    }
 
     queue.wait_and_throw();
 
-    auto tmp = u2_buf;
-    u2_buf   = u1_buf;
-    u1_buf   = u0_buf;
-    u0_buf   = tmp;
+    auto* const previous = u2;
+    u2                   = u1;
+    u1                   = u0;
+    u0                   = previous;
 
     auto const now = getTime();
 
@@ -203,7 +192,8 @@ auto run(Simulation2D const& sim) {
     auto const elapsedAirSample = elapsedTime(airEvent);
     elapsedAir += elapsedAirSample;
 
-    auto const elapsedBoundarySample = elapsedTime(boundaryStartEvent, boundaryEndEvent);
+    auto const elapsedBoundarySample
+        = Nb != 0 ? elapsedTime(boundaryStartEvent, boundaryEndEvent) : std::chrono::nanoseconds{0};
     elapsedBoundary += elapsedBoundarySample;
 
     print(
@@ -224,10 +214,13 @@ auto run(Simulation2D const& sim) {
   }
 
   auto outputs = stdex::mdarray<double, stdex::dextents<size_t, 2>>(Nr, Nt);
-  auto host    = sycl::host_accessor{out_buf, sycl::read_only};
-  for (auto it{0UL}; std::cmp_less(it, Nt); ++it) {
+  if (outputCount != 0) {
+    hostOutput = std::make_unique_for_overwrite<Real[]>(outputCount);
+    queue.copy(out, hostOutput.get(), outputCount).wait_and_throw();
     for (auto ir{0UL}; ir < Nr; ++ir) {
-      outputs(ir, it) = static_cast<double>(host[ir][it]) * infac;
+      for (auto it{0UL}; std::cmp_less(it, Nt); ++it) {
+        outputs(ir, it) = static_cast<double>(hostOutput[ir * Nt + it]) * infac;
+      }
     }
   }
 
@@ -241,8 +234,8 @@ auto run(Simulation2D const& sim) {
 auto EngineSYCL2D::operator()(Simulation2D const& sim, Precision precision) const
     -> stdex::mdarray<double, stdex::dextents<size_t, 2>> {
   switch (precision) {
-    case Precision::Float: return run<float>(sim);
-    case Precision::Double: return run<double>(sim);
+    case Precision::Float: return run<float>(sim, precision);
+    case Precision::Double: return run<double>(sim, precision);
     default: raisef<std::invalid_argument>("invalid precision {}", static_cast<int>(precision));
   }
 }

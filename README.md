@@ -78,6 +78,8 @@ Follow the test script examples to set up your simulation. You need to choose in
 
 Once you have your .h5 files ready in some folder, you can run the Python FDTD engine (pointing to the folder), or run the compiled C binaries from that folder. You will of course need Nvidia GPUs to run the CUDA version of the FDTD engine. The different engine implementations produce identical results (to within machine accuracy). Generally, the Python version is for visualization purposes and correctness checking (comparing outputs or calculating system energy), whereas the CUDA code is meant for larger simulations. Single-precision GPU execution will generally be the fastest (and cheapest) to run.
 
+Use `pffdtd-engine check --engine cuda --precision 64` to probe a backend on the current host without loading a simulation. The command accepts `cpu`, `cuda`, `metal`, or `sycl` and precision `32` or `64`. It prints `available` and exits with status 0, or prints `unavailable` and exits with status 1, including when the backend was omitted from the build.
+
 ### Post-processing
 
 When the simulation has completed there will be a 'sim_outs.h5' file which has the raw signal read from grid locations. You can process these signals to get final output files, which do need some

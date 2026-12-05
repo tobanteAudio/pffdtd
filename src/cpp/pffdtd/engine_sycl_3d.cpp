@@ -10,6 +10,9 @@
 #include "pffdtd/time.hpp"
 #include "pffdtd/utility.hpp"
 
+#include <algorithm>
+#include <concepts>
+#include <memory>
 #include <utility>
 
 namespace pffdtd {
@@ -45,7 +48,7 @@ template<typename Real>
 auto run(Simulation3D const& sim) -> void {
   PFFDTD_ASSERT(sim.grid == Grid::CART);
 
-  auto queue  = sycl::queue{sycl::property::queue::enable_profiling{}};
+  auto queue  = makeSyclQueue(sim.precision);
   auto device = queue.get_device();
   summary(device);
 
@@ -72,30 +75,38 @@ auto run(Simulation3D const& sim) -> void {
   auto const mat_beta_real  = convertTo<Real>(sim.mat_beta);
   auto const mat_quads_real = convertTo<Real>(sim.mat_quads);
 
-  auto Q_bna_buf     = sycl::buffer{sim.Q_bna};
-  auto bn_mask_buf   = sycl::buffer{sim.bn_mask};
-  auto adj_bn_buf    = sycl::buffer{sim.adj_bn};
-  auto bn_ixyz_buf   = sycl::buffer{sim.bn_ixyz};
-  auto bnl_ixyz_buf  = sycl::buffer{sim.bnl_ixyz};
-  auto bna_ixyz_buf  = sycl::buffer{sim.bna_ixyz};
-  auto in_ixyz_buf   = sycl::buffer{sim.in_ixyz};
-  auto out_ixyz_buf  = sycl::buffer{sim.out_ixyz};
-  auto in_sigs_buf   = sycl::buffer{in_sigs_real};
-  auto mat_beta_buf  = sycl::buffer{mat_beta_real};
-  auto mat_bnl_buf   = sycl::buffer{sim.mat_bnl};
-  auto mat_quads_buf = sycl::buffer{mat_quads_real};
-  auto Mb_buf        = sycl::buffer{sim.Mb};
-  auto ssaf_bnl_buf  = sycl::buffer{ssaf_bnl_real};
+  auto const outputCount  = static_cast<size_t>(Nr) * static_cast<size_t>(Nt);
+  auto const historyCount = static_cast<size_t>(Nbl) * MMb;
+  // The host destination must outlive the queue drain in SyclDeviceMemory.
+  std::unique_ptr<Real[]> hostOutput;
+  auto memory = SyclDeviceMemory{queue};
 
-  auto u0_buf    = sycl::buffer<Real>(static_cast<size_t>(Npts));
-  auto u1_buf    = sycl::buffer<Real>(static_cast<size_t>(Npts));
-  auto u0b_buf   = sycl::buffer<Real>(static_cast<size_t>(Nbl));
-  auto u1b_buf   = sycl::buffer<Real>(static_cast<size_t>(Nbl));
-  auto u2b_buf   = sycl::buffer<Real>(static_cast<size_t>(Nbl));
-  auto u2ba_buf  = sycl::buffer<Real>(static_cast<size_t>(Nba));
-  auto vh1_buf   = sycl::buffer<Real>(static_cast<size_t>(Nbl * MMb));
-  auto gh1_buf   = sycl::buffer<Real>(static_cast<size_t>(Nbl * MMb));
-  auto u_out_buf = sycl::buffer<Real>(static_cast<size_t>(Nr * Nt));
+  auto const* Q_bna     = memory.upload(sim.Q_bna);
+  auto const* bn_mask   = memory.upload(sim.bn_mask);
+  auto const* adj_bn    = memory.upload(sim.adj_bn);
+  auto const* bn_ixyz   = memory.upload(sim.bn_ixyz);
+  auto const* bnl_ixyz  = memory.upload(sim.bnl_ixyz);
+  auto const* bna_ixyz  = memory.upload(sim.bna_ixyz);
+  auto const* in_ixyz   = memory.upload(sim.in_ixyz);
+  auto const* out_ixyz  = memory.upload(sim.out_ixyz);
+  auto const* in_sigs   = memory.upload(in_sigs_real);
+  auto const* mat_beta  = memory.upload(mat_beta_real);
+  auto const* mat_bnl   = memory.upload(sim.mat_bnl);
+  auto const* mat_quads = memory.upload(mat_quads_real);
+  auto const* Mb        = memory.upload(sim.Mb);
+  auto const* ssaf_bnl  = memory.upload(ssaf_bnl_real);
+
+  auto* u0          = memory.allocateZeroed<Real>(Npts);
+  auto* u1          = memory.allocateZeroed<Real>(Npts);
+  auto* u0b         = memory.allocate<Real>(Nbl);
+  auto* u1b         = memory.allocateZeroed<Real>(Nbl);
+  auto* u2b         = memory.allocateZeroed<Real>(Nbl);
+  auto* const u2ba  = memory.allocate<Real>(Nba);
+  auto* const vh1   = memory.allocateZeroed<Real>(historyCount);
+  auto* const gh1   = memory.allocateZeroed<Real>(historyCount);
+  auto* const u_out = memory.allocate<Real>(outputCount);
+
+  queue.wait_and_throw();
 
   auto elapsedAir      = std::chrono::nanoseconds{0};
   auto elapsedBoundary = std::chrono::nanoseconds{0};
@@ -104,99 +115,80 @@ auto run(Simulation3D const& sim) -> void {
   for (int64_t n = 0; n < Nt; n++) {
     auto const sampleStart = getTime();
 
-    // Copy last state ABCs
-    auto airStartEvent = queue.submit([&](sycl::handler& cgh) {
-      auto u2ba     = sycl::accessor{u2ba_buf, cgh, sycl::write_only};
-      auto u0       = sycl::accessor{u0_buf, cgh, sycl::read_only};
-      auto bna_ixyz = sycl::accessor{bna_ixyz_buf, cgh, sycl::read_only};
-
-      cgh.parallel_for<CopyABCs<Real>>(Nba, [=](sycl::id<1> id) {
+    sycl::event airStartEvent;
+    if (Nba != 0) {
+      // Copy last state ABCs
+      airStartEvent = queue.parallel_for<CopyABCs<Real>>(sycl::range<1>(Nba), [=](sycl::id<1> id) {
         auto nb  = id[0];
         u2ba[nb] = u0[bna_ixyz[nb]];
       });
-    });
+    }
 
     // Flip halo XY
-    queue.submit([&](sycl::handler& cgh) {
-      auto u1 = sycl::accessor{u1_buf, cgh, sycl::read_write};
-      cgh.parallel_for<FlipHaloXY<Real>>(sycl::range<2>(Nx, Ny), [=](sycl::id<2> id) {
-        auto const i   = id[0] * NzNy + id[1] * Nz;
-        u1[i + 0]      = u1[i + 2];
-        u1[i + Nz - 1] = u1[i + Nz - 3];
-      });
+    auto const haloStartEvent = queue.parallel_for<FlipHaloXY<Real>>(sycl::range<2>(Nx, Ny), [=](sycl::id<2> id) {
+      auto const i   = id[0] * NzNy + id[1] * Nz;
+      u1[i + 0]      = u1[i + 2];
+      u1[i + Nz - 1] = u1[i + Nz - 3];
     });
 
-    // Flip halo XZ
-    queue.submit([&](sycl::handler& cgh) {
-      auto u1 = sycl::accessor{u1_buf, cgh, sycl::read_write};
-      cgh.parallel_for<FlipHaloXZ<Real>>(sycl::range<2>(Nx, Nz), [=](sycl::id<2> id) {
-        auto const ix = id[0];
-        auto const iz = id[1];
+    if (Nba == 0) {
+      airStartEvent = haloStartEvent;
+    }
 
-        u1[ix * NzNy + 0 * Nz + iz]        = u1[ix * NzNy + 2 * Nz + iz];
-        u1[ix * NzNy + (Ny - 1) * Nz + iz] = u1[ix * NzNy + (Ny - 3) * Nz + iz];
-      });
+    // Flip halo XZ
+    queue.parallel_for<FlipHaloXZ<Real>>(sycl::range<2>(Nx, Nz), [=](sycl::id<2> id) {
+      auto const ix = id[0];
+      auto const iz = id[1];
+
+      u1[ix * NzNy + 0 * Nz + iz]        = u1[ix * NzNy + 2 * Nz + iz];
+      u1[ix * NzNy + (Ny - 1) * Nz + iz] = u1[ix * NzNy + (Ny - 3) * Nz + iz];
     });
 
     // Flip halo YZ
-    queue.submit([&](sycl::handler& cgh) {
-      auto u1 = sycl::accessor{u1_buf, cgh, sycl::read_write};
-      cgh.parallel_for<FlipHaloYZ<Real>>(sycl::range<2>(Ny, Nz), [=](sycl::id<2> id) {
-        auto const iy = id[0];
-        auto const iz = id[1];
+    queue.parallel_for<FlipHaloYZ<Real>>(sycl::range<2>(Ny, Nz), [=](sycl::id<2> id) {
+      auto const iy = id[0];
+      auto const iz = id[1];
 
-        u1[0 * NzNy + iy * Nz + iz]        = u1[2 * NzNy + iy * Nz + iz];
-        u1[(Nx - 1) * NzNy + iy * Nz + iz] = u1[(Nx - 3) * NzNy + iy * Nz + iz];
-      });
+      u1[0 * NzNy + iy * Nz + iz]        = u1[2 * NzNy + iy * Nz + iz];
+      u1[(Nx - 1) * NzNy + iy * Nz + iz] = u1[(Nx - 3) * NzNy + iy * Nz + iz];
     });
 
     // Air update
-    queue.submit([&](sycl::handler& cgh) {
-      auto u0      = sycl::accessor{u0_buf, cgh, sycl::read_write};
-      auto u1      = sycl::accessor{u1_buf, cgh, sycl::read_only};
-      auto bn_mask = sycl::accessor{bn_mask_buf, cgh, sycl::read_only};
-      cgh.parallel_for<AirUpdateCart<Real>>(sycl::range<3>(Nx - 2, Ny - 2, Nz - 2), [=](sycl::id<3> id) {
-        auto const ix = id[0] + 1;
-        auto const iy = id[1] + 1;
-        auto const iz = id[2] + 1;
-        auto const ii = ix * NzNy + iy * Nz + iz;
+    auto airEndEvent
+        = queue.parallel_for<AirUpdateCart<Real>>(sycl::range<3>(Nx - 2, Ny - 2, Nz - 2), [=](sycl::id<3> id) {
+      auto const ix = id[0] + 1;
+      auto const iy = id[1] + 1;
+      auto const iz = id[2] + 1;
+      auto const ii = ix * NzNy + iy * Nz + iz;
 
-        if ((GET_BIT(bn_mask[ii >> 3], ii % 8)) != 0) {
-          return;
-        }
+      if ((GET_BIT(bn_mask[ii >> 3], ii % 8)) != 0) {
+        return;
+      }
 
-        auto partial = a1 * u1[ii] - u0[ii];
-        partial += a2 * u1[ii + NzNy];
-        partial += a2 * u1[ii - NzNy];
-        partial += a2 * u1[ii + Nz];
-        partial += a2 * u1[ii - Nz];
-        partial += a2 * u1[ii + 1];
-        partial += a2 * u1[ii - 1];
-        u0[ii] = partial;
-      });
+      auto partial = a1 * u1[ii] - u0[ii];
+      partial += a2 * u1[ii + NzNy];
+      partial += a2 * u1[ii - NzNy];
+      partial += a2 * u1[ii + Nz];
+      partial += a2 * u1[ii - Nz];
+      partial += a2 * u1[ii + 1];
+      partial += a2 * u1[ii - 1];
+      u0[ii] = partial;
     });
 
-    // ABC Loss
-    auto airEndEvent = queue.submit([&](sycl::handler& cgh) {
-      auto u0       = sycl::accessor{u0_buf, cgh, sycl::read_write};
-      auto u2ba     = sycl::accessor{u2ba_buf, cgh, sycl::read_only};
-      auto Q_bna    = sycl::accessor{Q_bna_buf, cgh, sycl::read_only};
-      auto bna_ixyz = sycl::accessor{bna_ixyz_buf, cgh, sycl::read_only};
-      cgh.parallel_for<LossABC<Real>>(Nba, [=](sycl::id<1> id) {
+    if (Nba != 0) {
+      // ABC Loss
+      airEndEvent = queue.parallel_for<LossABC<Real>>(sycl::range<1>(Nba), [=](sycl::id<1> id) {
         auto const nb = id[0];
         auto const lQ = l * Q_bna[nb];
         auto const ib = bna_ixyz[nb];
         u0[ib]        = (u0[ib] + lQ * u2ba[nb]) / (Real(1) + lQ);
       });
-    });
+    }
 
-    // Rigid update
-    auto boundaryStartEvent = queue.submit([&](sycl::handler& cgh) {
-      auto u0      = sycl::accessor{u0_buf, cgh, sycl::read_write};
-      auto u1      = sycl::accessor{u1_buf, cgh, sycl::read_only};
-      auto bn_ixyz = sycl::accessor{bn_ixyz_buf, cgh, sycl::read_only};
-      auto adj_bn  = sycl::accessor{adj_bn_buf, cgh, sycl::read_only};
-      cgh.parallel_for<RigidUpdateCart<Real>>(Nb, [=](sycl::id<1> id) {
+    sycl::event boundaryStartEvent;
+    if (Nb != 0) {
+      // Rigid update
+      boundaryStartEvent = queue.parallel_for<RigidUpdateCart<Real>>(sycl::range<1>(Nb), [=](sycl::id<1> id) {
         auto const nb   = id[0];
         auto const ii   = bn_ixyz[nb];
         auto const adj  = adj_bn[nb];
@@ -216,31 +208,18 @@ auto run(Simulation3D const& sim) -> void {
         partial += b2 * get_bit_as<Real>(adj, 5) * u1[ii - 1];
         u0[ii] = partial;
       });
-    });
+    }
 
-    // Copy to boundary buffer
-    queue.submit([&](sycl::handler& cgh) {
-      auto u0       = sycl::accessor{u0_buf, cgh, sycl::read_only};
-      auto u0b      = sycl::accessor{u0b_buf, cgh, sycl::write_only};
-      auto bnl_ixyz = sycl::accessor{bnl_ixyz_buf, cgh, sycl::read_only};
-      cgh.parallel_for<CopyToBoundary<Real>>(Nbl, [=](sycl::id<1> id) {
+    auto boundaryEndEvent = boundaryStartEvent;
+    if (Nbl != 0) {
+      // Gather lossy boundary state
+      queue.parallel_for<CopyToBoundary<Real>>(sycl::range<1>(Nbl), [=](sycl::id<1> id) {
         auto nb = id[0];
         u0b[nb] = u0[bnl_ixyz[nb]];
       });
-    });
 
-    // Apply boundary loss
-    queue.submit([&](sycl::handler& cgh) {
-      auto mat_beta  = sycl::accessor{mat_beta_buf, cgh, sycl::read_only};
-      auto mat_bnl   = sycl::accessor{mat_bnl_buf, cgh, sycl::read_only};
-      auto ssaf_bnl  = sycl::accessor{ssaf_bnl_buf, cgh, sycl::read_only};
-      auto u2b       = sycl::accessor{u2b_buf, cgh, sycl::read_only};
-      auto Mb        = sycl::accessor{Mb_buf, cgh, sycl::read_only};
-      auto mat_quads = sycl::accessor{mat_quads_buf, cgh, sycl::read_only};
-      auto u0b       = sycl::accessor{u0b_buf, cgh, sycl::read_write};
-      auto gh1       = sycl::accessor{gh1_buf, cgh, sycl::read_write};
-      auto vh1       = sycl::accessor{vh1_buf, cgh, sycl::read_write};
-      cgh.parallel_for<ApplyBoundaryLoss<Real>>(Nbl, [=](sycl::id<1> id) {
+      // Apply boundary loss
+      queue.parallel_for<ApplyBoundaryLoss<Real>>(sycl::range<1>(Nbl), [=](sycl::id<1> id) {
         auto const nb   = static_cast<int64_t>(id[0]);
         auto const _1   = static_cast<Real>(1);
         auto const _2   = static_cast<Real>(2);
@@ -276,51 +255,40 @@ auto run(Simulation3D const& sim) -> void {
 
         u0b[nb] = u0bint;
       });
-    });
 
-    // Copy from boundary buffer
-    auto boundaryEndEvent = queue.submit([&](sycl::handler& cgh) {
-      auto u0       = sycl::accessor{u0_buf, cgh, sycl::write_only};
-      auto u0b      = sycl::accessor{u0b_buf, cgh, sycl::read_only};
-      auto bnl_ixyz = sycl::accessor{bnl_ixyz_buf, cgh, sycl::read_only};
-      cgh.parallel_for<CopyFromBoundary<Real>>(Nbl, [=](sycl::id<1> id) {
+      // Write back lossy boundary state
+      boundaryEndEvent = queue.parallel_for<CopyFromBoundary<Real>>(sycl::range<1>(Nbl), [=](sycl::id<1> id) {
         auto nb          = id[0];
         u0[bnl_ixyz[nb]] = u0b[nb];
       });
-    });
+    }
 
-    // Read output
-    queue.submit([&](sycl::handler& cgh) {
-      auto u1       = sycl::accessor{u1_buf, cgh, sycl::read_only};
-      auto out_ixyz = sycl::accessor{out_ixyz_buf, cgh, sycl::read_only};
-      auto u_out    = sycl::accessor{u_out_buf, cgh, sycl::write_only};
-      cgh.parallel_for<ReadOutput<Real>>(Nr, [=](sycl::id<1> id) {
+    if (Nr != 0) {
+      // Read output
+      queue.parallel_for<ReadOutput<Real>>(sycl::range<1>(Nr), [=](sycl::id<1> id) {
         auto const nr      = id[0];
         auto const ii      = out_ixyz[nr];
         u_out[nr * Nt + n] = u1[ii];
       });
-    });
+    }
 
-    // Add sources
-    queue.submit([&](sycl::handler& cgh) {
-      auto u0      = sycl::accessor{u0_buf, cgh, sycl::read_write};
-      auto in_sigs = sycl::accessor{in_sigs_buf, cgh, sycl::read_only};
-      auto in_ixyz = sycl::accessor{in_ixyz_buf, cgh, sycl::read_only};
-      cgh.parallel_for<AddSources<Real>>(Ns, [=](sycl::id<1> id) {
+    if (Ns != 0) {
+      // Add sources
+      queue.parallel_for<AddSources<Real>>(sycl::range<1>(Ns), [=](sycl::id<1> id) {
         auto const ns = id[0];
         auto const ii = in_ixyz[ns];
         u0[ii] += in_sigs[ns * Nt + n];
       });
-    });
+    }
 
     queue.wait_and_throw();
 
-    std::swap(u0_buf, u1_buf);
+    std::swap(u0, u1);
 
-    auto tmp = u2b_buf;
-    u2b_buf  = u1b_buf;
-    u1b_buf  = u0b_buf;
-    u0b_buf  = tmp;
+    auto* const previous = u2b;
+    u2b                  = u1b;
+    u1b                  = u0b;
+    u0b                  = previous;
 
     auto const now = getTime();
 
@@ -330,7 +298,8 @@ auto run(Simulation3D const& sim) -> void {
     auto const elapsedAirSample = elapsedTime(airStartEvent, airEndEvent);
     elapsedAir += elapsedAirSample;
 
-    auto const elapsedBoundarySample = elapsedTime(boundaryStartEvent, boundaryEndEvent);
+    auto const elapsedBoundarySample
+        = Nb != 0 ? elapsedTime(boundaryStartEvent, boundaryEndEvent) : std::chrono::nanoseconds{0};
     elapsedBoundary += elapsedBoundarySample;
 
     print(
@@ -350,10 +319,14 @@ auto run(Simulation3D const& sim) -> void {
     );
   }
 
-  // Copy output to host
-  auto host = sycl::host_accessor{u_out_buf, sycl::read_only};
-  for (auto i{0UL}; std::cmp_less(i, Nr * Nt); ++i) {
-    sim.u_out[i] = static_cast<double>(host[i]);
+  if (outputCount != 0) {
+    if constexpr (std::same_as<Real, double>) {
+      queue.copy(u_out, sim.u_out.get(), outputCount).wait_and_throw();
+    } else {
+      hostOutput = std::make_unique_for_overwrite<Real[]>(outputCount);
+      queue.copy(u_out, hostOutput.get(), outputCount).wait_and_throw();
+      std::copy_n(hostOutput.get(), outputCount, sim.u_out.get());
+    }
   }
 }
 

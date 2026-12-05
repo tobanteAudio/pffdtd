@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: 2024 Tobias Hienzsch
 
+#include "pffdtd/backend_availability.hpp"
 #include "pffdtd/engine_cpu_2d.hpp"
 #include "pffdtd/engine_cpu_3d.hpp"
 #include "pffdtd/hdf.hpp"
 #include "pffdtd/log.hpp"
 #include "pffdtd/precision.hpp"
+#include "pffdtd/print.hpp"
 #include "pffdtd/simulation_2d.hpp"
 #include "pffdtd/simulation_3d.hpp"
 #include "pffdtd/time.hpp"
@@ -26,6 +28,7 @@
 
 #include <CLI/CLI.hpp>
 
+#include <cstdlib>
 #include <filesystem>
 #include <string>
 
@@ -102,8 +105,14 @@ struct Arguments {
     pffdtd::Precision precision{pffdtd::Precision::Double};
   };
 
+  struct Check {
+    std::string engine;
+    pffdtd::Precision precision{pffdtd::Precision::Double};
+  };
+
   Sim2D sim2d;
   Sim3D sim3d;
+  Check check;
 };
 
 auto run2D(Arguments::Sim2D const& args) {
@@ -168,7 +177,30 @@ auto main(int argc, char* const* argv) -> int {
       ->required()
       ->transform(CLI::CheckedTransformer(precisionOptions(), CLI::ignore_case));
 
+  using namespace pffdtd;
+  auto const backendChecks = std::map<std::string, bool (*)(Precision)>{
+      {  "cpu",   cpuAvailable},
+      { "cuda",  cudaAvailable},
+      {"metal", metalAvailable},
+      { "sycl",  syclAvailable},
+  };
+  auto* check = app.add_subcommand("check", "Check runtime availability of an engine and precision");
+  check->excludes(sim2d)->excludes(sim3d);
+  check->add_option("-e,--engine", args.check.engine)
+      ->required()
+      ->transform(toLower)
+      ->check(CLI::IsMember(backendChecks));
+  check->add_option("-p,--precision", args.check.precision)
+      ->required()
+      ->transform(CLI::CheckedTransformer(precisionOptions(), CLI::ignore_case));
+
   CLI11_PARSE(app, argc, argv);
+
+  if (*check) {
+    auto const available = backendChecks.at(args.check.engine)(args.check.precision);
+    stdex::println("{}", available ? "available" : "unavailable");
+    return available ? EXIT_SUCCESS : EXIT_FAILURE;
+  }
 
   if (*sim2d) {
     run2D(args.sim2d);

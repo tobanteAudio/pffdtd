@@ -5,6 +5,7 @@
 #define MTL_PRIVATE_IMPLEMENTATION
 #include "metal.hpp"
 
+#include "pffdtd/backend_availability.hpp"
 #include "pffdtd/print.hpp"
 
 #include <Foundation/Foundation.hpp>
@@ -12,6 +13,17 @@
 #include <QuartzCore/QuartzCore.hpp>
 
 namespace pffdtd {
+
+auto metalAvailable(Precision precision) -> bool {
+  if (precision != Precision::Float) {
+    return false;
+  }
+
+  auto const pool   = adoptMetal(NS::AutoreleasePool::alloc()->init());
+  auto const device = adoptMetal(MTL::CreateSystemDefaultDevice());
+  return device != nullptr;
+}
+
 void summary(MTL::Device const* device) {
   stdex::println("- Device {}", device->name()->utf8String());
   stdex::println("  - Unified memory: {}", device->hasUnifiedMemory());

@@ -3,9 +3,41 @@
 
 #include "sycl.hpp"
 
+#include "pffdtd/backend_availability.hpp"
 #include "pffdtd/log.hpp"
 
 namespace pffdtd {
+
+auto makeSyclQueue(Precision precision) -> sycl::queue {
+  // USM pointers do not establish dependencies between kernels.
+  auto const properties
+      = sycl::property_list{sycl::property::queue::in_order{}, sycl::property::queue::enable_profiling{}};
+  if (precision == Precision::Float) {
+    return sycl::queue{properties};
+  }
+
+  auto const selector = [](sycl::device const& device) {
+    return device.has(sycl::aspect::fp64) ? sycl::default_selector_v(device) : -1;
+  };
+  return sycl::queue{selector, properties};
+}
+
+auto syclAvailable(Precision precision) -> bool {
+  try {
+    static_cast<void>(makeSyclQueue(precision));
+    return true;
+  } catch (sycl::exception const&) { return false; }
+}
+
+SyclDeviceMemory::~SyclDeviceMemory() {
+  // A submission may fail while earlier commands still use the allocations.
+  queue_.wait();
+  for (auto* ptr : allocations_) {
+    if (ptr != nullptr) {
+      sycl::free(ptr, queue_);
+    }
+  }
+}
 
 auto elapsedTime(sycl::event const& startEvent, sycl::event const& endEvent) -> std::chrono::nanoseconds {
   auto const start = startEvent.get_profiling_info<sycl::info::event_profiling::command_start>();
