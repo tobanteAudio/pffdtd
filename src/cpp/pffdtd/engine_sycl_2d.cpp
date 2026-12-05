@@ -38,7 +38,7 @@ struct CopyOutput;
 template<typename Real>
 auto scaleInput(std::vector<double> const& buf) {
   if (buf.empty()) {
-    return std::pair{std::vector<double>{}, 1.0};
+    return std::pair{std::vector<Real>{}, 1.0};
   }
 
   static constexpr auto min_exp = static_cast<double>(std::numeric_limits<Real>::min_exponent);
@@ -62,8 +62,8 @@ auto scaleInput(std::vector<double> const& buf) {
       infac
   );
 
-  auto buf_out = buf;
-  std::ranges::transform(buf_out, buf_out.begin(), [=](auto v) { return v * inv_infac; });
+  auto buf_out = std::vector<Real>(buf.size());
+  std::ranges::transform(buf, buf_out.begin(), [inv_infac](double v) { return static_cast<Real>(v * inv_infac); });
   return std::pair{buf_out, infac};
 }
 
