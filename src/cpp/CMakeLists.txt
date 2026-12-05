@@ -55,6 +55,15 @@ if(PFFDTD_HAS_SYCL)
     add_sycl_to_target(TARGET pffdtd SOURCES pffdtd/engine_sycl_2d.cpp pffdtd/engine_sycl_3d.cpp pffdtd/sycl.cpp)
     target_compile_definitions(pffdtd PUBLIC PFFDTD_HAS_SYCL=1)
 
+    if(PFFDTD_ENABLE_SYCL_ACPP AND APPLE)
+        get_target_property(pffdtd_library_type pffdtd TYPE)
+        if(pffdtd_library_type STREQUAL "STATIC_LIBRARY")
+            # Apple tool stubs can share an inode, so the AdaptiveCpp launcher
+            # mistakes ar and ranlib for the C++ compiler. Archive directly.
+            set_property(TARGET pffdtd PROPERTY RULE_LAUNCH_LINK)
+        endif()
+    endif()
+
     if(PFFDTD_ENABLE_SYCL_ONEAPI)
         set(PFFDTD_SYCL_FLAGS "-fsycl-targets=spir64")
         # set(PFFDTD_SYCL_FLAGS "-fsycl-targets=spir64,nvptx64-nvidia-cuda -Xsycl-target-backend=nvptx64-nvidia-cuda --offload-arch=sm_89")
